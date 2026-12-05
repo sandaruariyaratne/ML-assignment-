@@ -32,10 +32,11 @@ data/
 src/
   download_data.py   downloads WFP prices and Open-Meteo weather
   build_dataset.py   cleans and joins them into one table
-notebooks/      exploration and modelling notebooks
+notebooks/
+  01_eda.ipynb       exploratory data analysis and key findings
 app/            Streamlit application
 models/         trained model files
-reports/        cleaning summary, figures, evaluation results
+reports/        cleaning summary, figures (reports/figures/), evaluation results
 ```
 
 ## Setup
@@ -46,6 +47,12 @@ Requires Python 3.12.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+To run the notebooks as well, install the extra tools:
+
+```bash
+pip install -r requirements-dev.txt
 ```
 
 ## Rebuild the dataset
