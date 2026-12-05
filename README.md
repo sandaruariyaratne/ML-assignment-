@@ -34,9 +34,11 @@ src/
   build_dataset.py   cleans and joins them into one table
   features.py        model features and the time-based train/validation/test split
   train.py           baselines, CatBoost and LightGBM tuning, evaluation, saved models
+  forecast.py        loads the models and builds next month's forecasts (used by the app)
+app/
+  streamlit_app.py   the Pola web app
 notebooks/
   01_eda.ipynb       exploratory data analysis and key findings
-app/            Streamlit application
 models/         trained CatBoost and LightGBM models and model_meta.json
 reports/        cleaning summary, figures (reports/figures/), model_results.md, tuning tables
 ```
@@ -81,9 +83,28 @@ The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2
 
 Full results, tuning details and limitations: [reports/model_results.md](reports/model_results.md).
 
-## Run the app locally
+## The app: Pola
 
-_To be added._
+**Pola** (Sinhala for "market") forecasts next month's retail price of a food item in any of 36 markets.
+
+- Pick a food item and a market. A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
+- **Price history** shows the market's prices since June 2023, the national median, and the model's 2025 forecasts against what actually happened.
+- **Compare markets** ranks every market's forecast for the item and shows them on a map.
+- **About the model** explains in plain language how the forecast works and how accurate it is.
+
+The forecast is for the month after the latest data. That month's weather isn't known yet, so each market's usual rainfall and temperature for the month are used.
+
+### Run it locally
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Then open <http://localhost:8501>.
+
+### Deploy on Streamlit Community Cloud
+
+Main file `app/streamlit_app.py`, Python 3.12. `requirements.txt` lists the Python packages; `packages.txt` adds the system library LightGBM needs (`libgomp1`).
 
 ## Data sources and credits
 

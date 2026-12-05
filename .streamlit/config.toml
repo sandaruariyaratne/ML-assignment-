@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#12372A"
+backgroundColor = "#EEF2EA"
+secondaryBackgroundColor = "#E1E9DD"
+textColor = "#1B1F1C"
+font = "'Atkinson Hyperlegible', sans-serif"
+borderColor = "#C9D5C4"
+baseRadius = "0.6rem"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true

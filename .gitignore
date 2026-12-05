@@ -8,3 +8,4 @@ catboost_info/
 data/raw/
 reports/download_log.txt
 reports/train_stdout.txt
+.claude/

@@ -1,0 +1,98 @@
+"""Load the trained models and forecast prices. Used by the Streamlit app.
+
+The forecast is for the month after the latest month in the dataset. Its weather
+is not known yet, so each market's average for that calendar month (from past
+years) is used instead.
+"""
+
+import json
+from pathlib import Path
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+from catboost import CatBoostRegressor, Pool
+
+import features as F
+
+MODELS = F.ROOT / "models"
+RESULTS = F.ROOT / "reports" / "model_results.json"
+
+
+class Forecaster:
+    def __init__(self) -> None:
+        self.meta = json.loads((MODELS / "model_meta.json").read_text())
+        self.cb = CatBoostRegressor()
+        self.cb.load_model(str(MODELS / "catboost_model.cbm"))
+        self.lgb = lgb.Booster(model_file=str(MODELS / "lightgbm_model.txt"))
+        self.results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+
+    # ------------------------------------------------------------ prediction
+    def predict(self, rows: pd.DataFrame) -> np.ndarray:
+        """Average of CatBoost and LightGBM, both predicting the log change from the reference price."""
+        X = F.add_features(rows, self.meta["item_medians"])
+        cb = self.cb.predict(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES))
+        Xl = X[F.FEATURES].copy()
+        for c in F.CAT_FEATURES:
+            Xl[c] = pd.Categorical(Xl[c], categories=self.meta["lgb_categories"][c])
+        lg = self.lgb.predict(Xl)
+        ref = X["ref_price"].to_numpy()
+        return (ref * np.exp(cb) + ref * np.exp(lg)) / 2
+
+    # ------------------------------------------------------------ next month
+    def next_month_rows(self, df: pd.DataFrame) -> pd.DataFrame:
+        """One row per market and item seen in the last three months, for the month after the latest."""
+        latest = df["date"].max()
+        target = latest + pd.DateOffset(months=1)
+        prev2 = latest - pd.DateOffset(months=1)
+        recent = df[df["date"] > latest - pd.DateOffset(months=3)]
+
+        keys = ["market_id", "commodity"]
+        info_cols = ["province", "district", "market", "market_id", "latitude", "longitude",
+                     "category", "commodity", "unit"]
+        rows = recent.sort_values("date").groupby(keys).tail(1)[info_cols].reset_index(drop=True)
+
+        def price_at(month, name):
+            s = df[df["date"] == month].set_index(keys)["price_lkr"].rename(name)
+            return s
+
+        def national_at(month, name):
+            return df[df["date"] == month].groupby("commodity")["price_lkr"].median().rename(name)
+
+        rows = rows.join(price_at(latest, "price_prev_month"), on=keys)
+        rows = rows.join(price_at(prev2, "price_2m_ago"), on=keys)
+        rows = rows.join(national_at(latest, "national_median_prev_month"), on="commodity")
+        rows = rows.join(national_at(prev2, "national_median_2m_ago"), on="commodity")
+
+        # Weather: last two months are known; the target month uses the market's usual weather
+        wx = df.drop_duplicates(["market_id", "date"])[["market_id", "date", "month_num", "rain_mm", "temp_mean_c"]]
+        rain_latest = wx[wx["date"] == latest].set_index("market_id")["rain_mm"]
+        rain_prev2 = wx[wx["date"] == prev2].set_index("market_id")["rain_mm"]
+        month_wx = wx[wx["month_num"] == target.month]
+        clim = month_wx.groupby("market_id")[["rain_mm", "temp_mean_c"]].mean()
+        all_markets = month_wx[["rain_mm", "temp_mean_c"]].mean()
+
+        rows["rain_mm"] = rows["market_id"].map(clim["rain_mm"]).fillna(all_markets["rain_mm"])
+        rows["temp_mean_c"] = rows["market_id"].map(clim["temp_mean_c"]).fillna(all_markets["temp_mean_c"])
+        rows["rain_prev_month_mm"] = rows["market_id"].map(rain_latest).fillna(rows["rain_mm"])
+        rows["rain_3m_mm"] = (rows["rain_mm"] + rows["rain_prev_month_mm"]
+                              + rows["market_id"].map(rain_prev2).fillna(rows["rain_mm"]))
+        rows["lkr_per_usd"] = df.loc[df["date"] == latest, "lkr_per_usd"].iloc[0]
+        rows["date"] = target
+        rows["year"] = target.year
+        rows["month_num"] = target.month
+        rows["forecast_lkr"] = self.predict(rows)
+        return rows
+
+    # ------------------------------------------------------------ track record
+    def test_predictions(self, df: pd.DataFrame) -> pd.DataFrame:
+        """The model's forecasts for the 2025 test months, to show its track record."""
+        test = df[df["date"] >= F.TEST_START].copy()
+        test["forecast_lkr"] = self.predict(test)
+        return test[["date", "market", "commodity", "price_lkr", "forecast_lkr"]]
+
+    def category_error(self) -> dict:
+        """Typical percentage error per item category on the 2025 test set."""
+        by_cat = self.results.get("test_mape_by_category", {})
+        final = [k for k in by_cat if k not in ("Naive (last month)", "Linear Regression")]
+        return by_cat.get(final[0], {}) if final else {}
