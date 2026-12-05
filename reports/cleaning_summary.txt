@@ -1,0 +1,11 @@
+raw rows: 34,261
+after dropping 'National Average' summary rows: 34,067
+after keeping retail prices only: 33,432
+outliers removed (> 4.0x from that month's median): 3
+final rows: 33,429  columns: 20
+date range: 2004-01 to 2025-09
+markets: 42  items: 42
+missing values per column:
+  price_prev_month: 2,878
+  national_median_prev_month: 341
+  rain_3m_mm: 1
