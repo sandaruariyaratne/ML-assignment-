@@ -1,0 +1,182 @@
+{
+  "validation": {
+    "Naive (last month's price)": {
+      "MAE_LKR": 60.21,
+      "RMSE_LKR": 102.6,
+      "MAPE_%": 11.74,
+      "R2": 0.9714,
+      "R2_log": 0.9653
+    },
+    "Linear Regression": {
+      "MAE_LKR": 77.09,
+      "RMSE_LKR": 120.86,
+      "MAPE_%": 14.02,
+      "R2": 0.9603,
+      "R2_log": 0.9632
+    },
+    "CatBoost default, target=log price": {
+      "MAE_LKR": 63.68,
+      "RMSE_LKR": 103.47,
+      "MAPE_%": 12.53,
+      "R2": 0.9709,
+      "R2_log": 0.9671
+    },
+    "CatBoost default, target=log change": {
+      "MAE_LKR": 60.69,
+      "RMSE_LKR": 103.73,
+      "MAPE_%": 11.21,
+      "R2": 0.9708,
+      "R2_log": 0.9722
+    },
+    "CatBoost tuned": {
+      "MAE_LKR": 58.54,
+      "RMSE_LKR": 102.31,
+      "MAPE_%": 10.86,
+      "R2": 0.9716,
+      "R2_log": 0.9722
+    },
+    "LightGBM tuned": {
+      "MAE_LKR": 56.48,
+      "RMSE_LKR": 99.65,
+      "MAPE_%": 10.59,
+      "R2": 0.973,
+      "R2_log": 0.9717
+    },
+    "Average of CatBoost + LightGBM": {
+      "MAE_LKR": 56.36,
+      "RMSE_LKR": 99.4,
+      "MAPE_%": 10.49,
+      "R2": 0.9732,
+      "R2_log": 0.9731
+    },
+    "CatBoost tuned + pre-2023 data (experiment)": {
+      "MAE_LKR": 58.09,
+      "RMSE_LKR": 100.31,
+      "MAPE_%": 10.86,
+      "R2": 0.9727,
+      "R2_log": 0.971
+    }
+  },
+  "test": {
+    "Naive (last month)": {
+      "MAE_LKR": 65.46,
+      "RMSE_LKR": 112.07,
+      "MAPE_%": 12.09,
+      "R2": 0.9706,
+      "R2_log": 0.9649
+    },
+    "Linear Regression": {
+      "MAE_LKR": 82.19,
+      "RMSE_LKR": 124.89,
+      "MAPE_%": 15.2,
+      "R2": 0.9634,
+      "R2_log": 0.9575
+    },
+    "LightGBM": {
+      "MAE_LKR": 64.02,
+      "RMSE_LKR": 107.41,
+      "MAPE_%": 11.37,
+      "R2": 0.9729,
+      "R2_log": 0.9687
+    },
+    "CatBoost": {
+      "MAE_LKR": 62.46,
+      "RMSE_LKR": 106.26,
+      "MAPE_%": 10.89,
+      "R2": 0.9735,
+      "R2_log": 0.9675
+    },
+    "CatBoost + LightGBM average": {
+      "MAE_LKR": 62.28,
+      "RMSE_LKR": 105.44,
+      "MAPE_%": 10.96,
+      "R2": 0.9739,
+      "R2_log": 0.969
+    }
+  },
+  "test_rows_with_last_month_price": {
+    "Naive (last month)": {
+      "MAE_LKR": 62.94,
+      "RMSE_LKR": 107.91,
+      "MAPE_%": 11.73,
+      "R2": 0.9729,
+      "R2_log": 0.9663
+    },
+    "Linear Regression": {
+      "MAE_LKR": 80.37,
+      "RMSE_LKR": 122.21,
+      "MAPE_%": 14.86,
+      "R2": 0.9653,
+      "R2_log": 0.9588
+    },
+    "LightGBM": {
+      "MAE_LKR": 61.39,
+      "RMSE_LKR": 102.55,
+      "MAPE_%": 10.99,
+      "R2": 0.9756,
+      "R2_log": 0.9699
+    },
+    "CatBoost": {
+      "MAE_LKR": 60.51,
+      "RMSE_LKR": 103.15,
+      "MAPE_%": 10.59,
+      "R2": 0.9753,
+      "R2_log": 0.9682
+    },
+    "CatBoost + LightGBM average": {
+      "MAE_LKR": 60.07,
+      "RMSE_LKR": 101.62,
+      "MAPE_%": 10.63,
+      "R2": 0.976,
+      "R2_log": 0.97
+    }
+  },
+  "test_mape_by_category": {
+    "Naive (last month)": {
+      "cereals and tubers": 4.04,
+      "miscellaneous food": 4.25,
+      "pulses and nuts": 7.48,
+      "meat, fish and eggs": 7.52,
+      "vegetables and fruits": 19.56
+    },
+    "Linear Regression": {
+      "cereals and tubers": 5.66,
+      "miscellaneous food": 18.91,
+      "pulses and nuts": 12.24,
+      "meat, fish and eggs": 11.38,
+      "vegetables and fruits": 21.11
+    },
+    "CatBoost + LightGBM average": {
+      "cereals and tubers": 3.8,
+      "miscellaneous food": 4.86,
+      "pulses and nuts": 8.11,
+      "meat, fish and eggs": 7.27,
+      "vegetables and fruits": 16.87
+    }
+  },
+  "catboost_feature_importance": {
+    "national_momentum": 18.14,
+    "log_national_median_prev_month": 13.39,
+    "month_num": 9.76,
+    "commodity": 9.61,
+    "category": 8.31,
+    "lkr_per_usd": 8.04,
+    "log_ref_price": 6.69,
+    "market_premium": 5.59,
+    "market_momentum": 4.28,
+    "prev_month_missing": 4.13,
+    "rain_prev_month_mm": 3.79,
+    "rain_3m_mm": 1.76,
+    "rain_mm": 1.55,
+    "temp_mean_c": 1.0,
+    "latitude": 0.89,
+    "district": 0.83,
+    "unit": 0.74,
+    "longitude": 0.65,
+    "market": 0.58,
+    "province": 0.3
+  },
+  "final_model": "Average of CatBoost + LightGBM",
+  "target": "change",
+  "pre_2023_data_used": false
+}

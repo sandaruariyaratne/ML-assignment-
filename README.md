@@ -32,11 +32,13 @@ data/
 src/
   download_data.py   downloads WFP prices and Open-Meteo weather
   build_dataset.py   cleans and joins them into one table
+  features.py        model features and the time-based train/validation/test split
+  train.py           baselines, CatBoost and LightGBM tuning, evaluation, saved models
 notebooks/
   01_eda.ipynb       exploratory data analysis and key findings
 app/            Streamlit application
-models/         trained model files
-reports/        cleaning summary, figures (reports/figures/), evaluation results
+models/         trained CatBoost and LightGBM models and model_meta.json
+reports/        cleaning summary, figures (reports/figures/), model_results.md, tuning tables
 ```
 
 ## Setup
@@ -64,7 +66,20 @@ python src/build_dataset.py
 
 ## Train the model
 
-_To be added._
+```bash
+python src/train.py              # 30 tuning trials per model, a few minutes
+python src/train.py --trials 5   # quicker run
+```
+
+The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2024 (tuning and model choice) and test Jan – Sep 2025 (scored once). The final model is the average of a tuned **CatBoost** and a tuned **LightGBM** model, which predict the log change from last month's price.
+
+| Model (2025 test set) | MAE (LKR) | MAPE | R² |
+|---|---|---|---|
+| Naive: same as last month | 65.46 | 12.09% | 0.971 |
+| Linear Regression (baseline) | 82.19 | 15.20% | 0.963 |
+| **CatBoost + LightGBM average** | **62.28** | **10.96%** | **0.974** |
+
+Full results, tuning details and limitations: [reports/model_results.md](reports/model_results.md).
 
 ## Run the app locally
 
