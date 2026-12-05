@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+catboost_info/
+# raw downloads are re-created by src/download_data.py
+data/raw/
+reports/download_log.txt
