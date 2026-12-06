@@ -6,6 +6,7 @@ Run from the project root:
 
 import hashlib
 import html
+import importlib
 import sys
 from pathlib import Path
 
@@ -18,7 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import features as F  # noqa: E402
-from forecast import Forecaster  # noqa: E402
+import forecast  # noqa: E402
+
+# Streamlit reruns this file after a redeploy but keeps imported modules in memory, so without
+# this the new app code would run against the old feature code. Reloading is quick.
+F = importlib.reload(F)
+forecast = importlib.reload(forecast)
+Forecaster = forecast.Forecaster
 
 REPO_URL = "https://github.com/sandaruariyaratne/ML-assignment-"
 LEAF, PAPER, TURMERIC, CHILLI, LAGOON, INK, MUTED, LINE = (
