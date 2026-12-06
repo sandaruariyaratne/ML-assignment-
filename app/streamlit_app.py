@@ -21,10 +21,18 @@ sys.path.insert(0, str(ROOT / "src"))
 import features as F  # noqa: E402
 import forecast  # noqa: E402
 
-# Streamlit reruns this file after a redeploy but keeps imported modules in memory, so without
-# this the new app code would run against the old feature code. Reloading is quick.
-F = importlib.reload(F)
-forecast = importlib.reload(forecast)
+# Streamlit Cloud reruns updated code without restarting the server: imported modules and cached
+# objects stay in memory and can outlive the code that made them. CACHE_KEY fingerprints this app,
+# the forecasting code, the models and the data. When it changes, the forecasting code is reloaded
+# and the caches below rebuild, so a redeploy never mixes old and new code.
+CACHE_KEY = hashlib.md5(b"".join(
+    p.read_bytes() for p in [Path(__file__), ROOT / "src" / "forecast.py", ROOT / "src" / "features.py",
+                             ROOT / "models" / "model_meta.json", ROOT / "data" / "processed" / "sl_food_prices.csv"]
+)).hexdigest()
+if getattr(forecast, "loaded_for", None) != CACHE_KEY:
+    F = importlib.reload(F)
+    forecast = importlib.reload(forecast)
+    forecast.loaded_for = CACHE_KEY
 Forecaster = forecast.Forecaster
 
 REPO_URL = "https://github.com/sandaruariyaratne/ML-assignment-"
@@ -162,14 +170,6 @@ dl.facts { margin: .4rem 0 0; }
 
 
 # ---------------------------------------------------------------- data
-# Streamlit Cloud reruns updated code without restarting, so cached objects can outlive the code
-# that made them. Keying the caches on the forecasting code, models and data makes them rebuild
-# whenever any of these change.
-CACHE_KEY = hashlib.md5(b"".join(
-    p.read_bytes() for p in [ROOT / "src" / "forecast.py", ROOT / "src" / "features.py",
-                             ROOT / "models" / "model_meta.json", F.DATA])).hexdigest()
-
-
 @st.cache_resource(show_spinner=False)
 def get_forecaster(cache_key: str) -> Forecaster:
     return Forecaster()
