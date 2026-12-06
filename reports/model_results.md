@@ -4,7 +4,7 @@ Produced by `python src/train.py` (30 random-search trials per model). Raw numbe
 
 ## Task
 
-Predict next month's retail price (LKR) of a food item in a given market. It is a one-month-ahead forecast: the model only uses information available before the month starts (last month's prices, recent trends, weather and the exchange rate).
+Predict next month's retail price (LKR) of a food item in a given market. It is a one-month-ahead forecast: no price from the month being forecast is used. The inputs are last month's prices, recent trends, the season, and that month's weather and exchange rate. In training these are the recorded values; the app, which forecasts a month whose weather isn't known yet, uses each market's usual weather for that month and the latest exchange rate.
 
 ## Data split (by date, never random)
 
