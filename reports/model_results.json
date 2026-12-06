@@ -8,53 +8,53 @@
       "R2_log": 0.9653
     },
     "Linear Regression": {
-      "MAE_LKR": 77.09,
-      "RMSE_LKR": 120.86,
-      "MAPE_%": 14.02,
-      "R2": 0.9603,
-      "R2_log": 0.9632
+      "MAE_LKR": 72.75,
+      "RMSE_LKR": 113.32,
+      "MAPE_%": 13.51,
+      "R2": 0.9651,
+      "R2_log": 0.964
     },
     "CatBoost default, target=log price": {
-      "MAE_LKR": 63.68,
-      "RMSE_LKR": 103.47,
-      "MAPE_%": 12.53,
-      "R2": 0.9709,
-      "R2_log": 0.9671
+      "MAE_LKR": 58.2,
+      "RMSE_LKR": 95.19,
+      "MAPE_%": 11.84,
+      "R2": 0.9754,
+      "R2_log": 0.9693
     },
     "CatBoost default, target=log change": {
-      "MAE_LKR": 60.69,
-      "RMSE_LKR": 103.73,
-      "MAPE_%": 11.21,
-      "R2": 0.9708,
-      "R2_log": 0.9722
+      "MAE_LKR": 56.97,
+      "RMSE_LKR": 98.36,
+      "MAPE_%": 10.84,
+      "R2": 0.9737,
+      "R2_log": 0.9723
     },
     "CatBoost tuned": {
-      "MAE_LKR": 58.54,
-      "RMSE_LKR": 102.31,
-      "MAPE_%": 10.86,
-      "R2": 0.9716,
-      "R2_log": 0.9722
+      "MAE_LKR": 56.01,
+      "RMSE_LKR": 95.33,
+      "MAPE_%": 10.61,
+      "R2": 0.9753,
+      "R2_log": 0.974
     },
     "LightGBM tuned": {
-      "MAE_LKR": 56.48,
-      "RMSE_LKR": 99.65,
-      "MAPE_%": 10.59,
-      "R2": 0.973,
-      "R2_log": 0.9717
+      "MAE_LKR": 56.05,
+      "RMSE_LKR": 97.64,
+      "MAPE_%": 10.63,
+      "R2": 0.9741,
+      "R2_log": 0.9729
     },
     "Average of CatBoost + LightGBM": {
-      "MAE_LKR": 56.36,
-      "RMSE_LKR": 99.4,
-      "MAPE_%": 10.49,
-      "R2": 0.9732,
-      "R2_log": 0.9731
+      "MAE_LKR": 54.93,
+      "RMSE_LKR": 94.81,
+      "MAPE_%": 10.42,
+      "R2": 0.9756,
+      "R2_log": 0.9742
     },
     "CatBoost tuned + pre-2023 data (experiment)": {
-      "MAE_LKR": 58.09,
-      "RMSE_LKR": 100.31,
-      "MAPE_%": 10.86,
-      "R2": 0.9727,
-      "R2_log": 0.971
+      "MAE_LKR": 57.15,
+      "RMSE_LKR": 97.55,
+      "MAPE_%": 10.91,
+      "R2": 0.9742,
+      "R2_log": 0.9719
     }
   },
   "test": {
@@ -66,32 +66,32 @@
       "R2_log": 0.9649
     },
     "Linear Regression": {
-      "MAE_LKR": 82.19,
-      "RMSE_LKR": 124.89,
+      "MAE_LKR": 80.57,
+      "RMSE_LKR": 122.17,
       "MAPE_%": 15.2,
-      "R2": 0.9634,
-      "R2_log": 0.9575
+      "R2": 0.965,
+      "R2_log": 0.9576
     },
     "LightGBM": {
-      "MAE_LKR": 64.02,
-      "RMSE_LKR": 107.41,
-      "MAPE_%": 11.37,
-      "R2": 0.9729,
-      "R2_log": 0.9687
+      "MAE_LKR": 64.83,
+      "RMSE_LKR": 108.15,
+      "MAPE_%": 11.72,
+      "R2": 0.9726,
+      "R2_log": 0.9686
     },
     "CatBoost": {
-      "MAE_LKR": 62.46,
-      "RMSE_LKR": 106.26,
-      "MAPE_%": 10.89,
-      "R2": 0.9735,
-      "R2_log": 0.9675
+      "MAE_LKR": 63.65,
+      "RMSE_LKR": 105.31,
+      "MAPE_%": 11.61,
+      "R2": 0.974,
+      "R2_log": 0.9694
     },
     "CatBoost + LightGBM average": {
-      "MAE_LKR": 62.28,
-      "RMSE_LKR": 105.44,
-      "MAPE_%": 10.96,
-      "R2": 0.9739,
-      "R2_log": 0.969
+      "MAE_LKR": 63.17,
+      "RMSE_LKR": 105.17,
+      "MAPE_%": 11.48,
+      "R2": 0.9741,
+      "R2_log": 0.9699
     }
   },
   "test_practical": {
@@ -101,24 +101,24 @@
       "direction_right_%": null
     },
     "Linear Regression": {
-      "within_10_%": 47.1,
+      "within_10_%": 47.9,
       "within_20_%": 72.6,
-      "direction_right_%": 54.5
+      "direction_right_%": 55.1
     },
     "LightGBM": {
-      "within_10_%": 61.7,
-      "within_20_%": 82.3,
-      "direction_right_%": 58.7
+      "within_10_%": 61.0,
+      "within_20_%": 81.8,
+      "direction_right_%": 57.7
     },
     "CatBoost": {
-      "within_10_%": 64.1,
-      "within_20_%": 83.5,
-      "direction_right_%": 60.3
+      "within_10_%": 60.7,
+      "within_20_%": 82.2,
+      "direction_right_%": 59.9
     },
     "CatBoost + LightGBM average": {
-      "within_10_%": 63.3,
-      "within_20_%": 83.3,
-      "direction_right_%": 60.1
+      "within_10_%": 61.7,
+      "within_20_%": 82.4,
+      "direction_right_%": 59.2
     }
   },
   "test_rows_with_last_month_price": {
@@ -130,32 +130,32 @@
       "R2_log": 0.9663
     },
     "Linear Regression": {
-      "MAE_LKR": 80.37,
-      "RMSE_LKR": 122.21,
-      "MAPE_%": 14.86,
-      "R2": 0.9653,
-      "R2_log": 0.9588
+      "MAE_LKR": 78.59,
+      "RMSE_LKR": 119.13,
+      "MAPE_%": 14.84,
+      "R2": 0.967,
+      "R2_log": 0.959
     },
     "LightGBM": {
-      "MAE_LKR": 61.39,
-      "RMSE_LKR": 102.55,
-      "MAPE_%": 10.99,
-      "R2": 0.9756,
-      "R2_log": 0.9699
+      "MAE_LKR": 62.04,
+      "RMSE_LKR": 103.03,
+      "MAPE_%": 11.31,
+      "R2": 0.9753,
+      "R2_log": 0.9701
     },
     "CatBoost": {
-      "MAE_LKR": 60.51,
-      "RMSE_LKR": 103.15,
-      "MAPE_%": 10.59,
-      "R2": 0.9753,
-      "R2_log": 0.9682
+      "MAE_LKR": 61.84,
+      "RMSE_LKR": 102.18,
+      "MAPE_%": 11.36,
+      "R2": 0.9757,
+      "R2_log": 0.9701
     },
     "CatBoost + LightGBM average": {
-      "MAE_LKR": 60.07,
-      "RMSE_LKR": 101.62,
-      "MAPE_%": 10.63,
-      "R2": 0.976,
-      "R2_log": 0.97
+      "MAE_LKR": 60.95,
+      "RMSE_LKR": 101.25,
+      "MAPE_%": 11.15,
+      "R2": 0.9762,
+      "R2_log": 0.9709
     }
   },
   "test_mape_by_category": {
@@ -167,41 +167,40 @@
       "vegetables and fruits": 19.56
     },
     "Linear Regression": {
-      "cereals and tubers": 5.66,
-      "miscellaneous food": 18.91,
-      "pulses and nuts": 12.24,
-      "meat, fish and eggs": 11.38,
-      "vegetables and fruits": 21.11
+      "cereals and tubers": 5.26,
+      "miscellaneous food": 19.59,
+      "pulses and nuts": 12.49,
+      "meat, fish and eggs": 11.15,
+      "vegetables and fruits": 21.23
     },
     "CatBoost + LightGBM average": {
-      "cereals and tubers": 3.8,
-      "miscellaneous food": 4.86,
-      "pulses and nuts": 8.11,
-      "meat, fish and eggs": 7.27,
-      "vegetables and fruits": 16.87
+      "cereals and tubers": 4.19,
+      "miscellaneous food": 4.66,
+      "pulses and nuts": 8.86,
+      "meat, fish and eggs": 7.47,
+      "vegetables and fruits": 17.64
     }
   },
   "catboost_feature_importance": {
-    "national_momentum": 18.14,
-    "log_national_median_prev_month": 13.39,
-    "month_num": 9.76,
-    "commodity": 9.61,
-    "category": 8.31,
-    "lkr_per_usd": 8.04,
-    "log_ref_price": 6.69,
-    "market_premium": 5.59,
-    "market_momentum": 4.28,
-    "prev_month_missing": 4.13,
-    "rain_prev_month_mm": 3.79,
-    "rain_3m_mm": 1.76,
-    "rain_mm": 1.55,
-    "temp_mean_c": 1.0,
-    "latitude": 0.89,
-    "district": 0.83,
-    "unit": 0.74,
-    "longitude": 0.65,
-    "market": 0.58,
-    "province": 0.3
+    "national_momentum": 29.43,
+    "log_national_median_prev_month": 21.7,
+    "month_num": 11.63,
+    "commodity": 7.89,
+    "prev_month_missing": 6.41,
+    "category": 6.04,
+    "log_ref_price": 5.65,
+    "market_momentum": 3.47,
+    "market_premium": 2.68,
+    "rain_prev_anomaly": 1.18,
+    "rain_anomaly": 0.9,
+    "unit": 0.79,
+    "temp_anomaly": 0.6,
+    "rain_3m_anomaly": 0.57,
+    "latitude": 0.33,
+    "longitude": 0.31,
+    "market": 0.27,
+    "district": 0.08,
+    "province": 0.08
   },
   "final_model": "Average of CatBoost + LightGBM",
   "target": "change",

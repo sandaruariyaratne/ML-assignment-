@@ -29,6 +29,7 @@ Direct CSV download: <https://raw.githubusercontent.com/sandaruariyaratne/ML-ass
 data/
   raw/          downloaded files (not committed; re-created by the download script)
   processed/    sl_food_prices.csv, the cleaned dataset used for modelling
+                weather_normals.csv, each market's 2004–2022 average rainfall and temperature by month
 src/
   download_data.py   downloads WFP prices and Open-Meteo weather
   build_dataset.py   cleans and joins them into one table
@@ -73,13 +74,13 @@ python src/train.py              # 30 tuning trials per model, a few minutes
 python src/train.py --trials 5   # quicker run
 ```
 
-The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2024 (tuning and model choice) and test Jan – Sep 2025 (scored once). The final model is the average of a tuned **CatBoost** and a tuned **LightGBM** model, which predict the log change from last month's price.
+The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2024 (tuning and model choice) and test Jan – Sep 2025 (scored once). The final model is the average of a tuned **CatBoost** and a tuned **LightGBM** model, which predict the log change from last month's price. Weather enters as the difference from each market's normal for the month; the exchange rate was tested and left out (see the results write-up).
 
 | Model (2025 test set) | MAE (LKR) | MAPE | R² |
 |---|---|---|---|
 | Naive: same as last month | 65.46 | 12.09% | 0.971 |
-| Linear Regression (baseline) | 82.19 | 15.20% | 0.963 |
-| **CatBoost + LightGBM average** | **62.28** | **10.96%** | **0.974** |
+| Linear Regression (baseline) | 80.57 | 15.20% | 0.965 |
+| **CatBoost + LightGBM average** | **63.17** | **11.48%** | **0.974** |
 
 Full results, tuning details and limitations: [reports/model_results.md](reports/model_results.md).
 
@@ -87,13 +88,13 @@ Full results, tuning details and limitations: [reports/model_results.md](reports
 
 **Pola** (Sinhala for "market"), live at <https://food-prices-predictor.streamlit.app>, forecasts next month's retail price of a food item in any of 36 markets.
 
-- Pick a food item and a market. A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
-- **Why this forecast?** splits each forecast into plain-language reasons (nationwide trend, this market's recent prices, time of year, rainfall, exchange rate), using SHAP values from both models.
+- Pick a food item and a market, and optionally enter the month's expected rainfall and temperature (pre-filled with that market's usual weather). A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
+- **Why this forecast?** splits each forecast into plain-language reasons (nationwide trend, this market's recent prices, time of year, rainfall and temperature), using SHAP values from both models.
 - **Price history** shows the market's prices since June 2023, the national median, and the model's 2025 forecasts against what actually happened.
 - **Compare markets** ranks every market's forecast for the item and shows them on a map.
 - **About the model** explains in plain language how the forecast works and how accurate it is.
 
-The forecast is for the month after the latest data. That month's weather isn't known yet, so each market's usual rainfall and temperature for the month are used.
+The forecast is for the month after the latest data. That month's weather isn't known yet, so the inputs start at each market's usual rainfall and temperature for the month. The boxes only accept values within the range the model saw in training.
 
 ### Run it locally
 

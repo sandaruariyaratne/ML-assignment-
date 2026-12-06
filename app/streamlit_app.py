@@ -4,6 +4,7 @@ Run from the project root:
     streamlit run app/streamlit_app.py
 """
 
+import hashlib
 import html
 import sys
 from pathlib import Path
@@ -58,7 +59,10 @@ header[data-testid="stHeader"] { background: transparent; }
 }
 
 /* inputs */
-[data-testid="stSelectbox"] label p { font-weight: 700; color: var(--leaf); font-size: 1rem; }
+[data-testid="stSelectbox"] label p, [data-testid="stNumberInput"] label p { font-weight: 700; color: var(--leaf); font-size: 1rem; }
+[data-testid="stNumberInput"] input { background: #fff; font-size: 1.05rem; }
+.cond-head { margin: 1.1rem 0 .1rem; color: var(--muted); font-size: .92rem; max-width: 75ch; }
+.cond-head b { color: var(--leaf); }
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { background: #fff; border-color: var(--line); min-height: 3rem; font-size: 1.05rem; }
 
 /* price tag: the one animated moment, replayed whenever the forecast changes */
@@ -151,15 +155,23 @@ dl.facts { margin: .4rem 0 0; }
 
 
 # ---------------------------------------------------------------- data
+# Streamlit Cloud reruns updated code without restarting, so cached objects can outlive the code
+# that made them. Keying the caches on the forecasting code, models and data makes them rebuild
+# whenever any of these change.
+CACHE_KEY = hashlib.md5(b"".join(
+    p.read_bytes() for p in [ROOT / "src" / "forecast.py", ROOT / "src" / "features.py",
+                             ROOT / "models" / "model_meta.json", F.DATA])).hexdigest()
+
+
 @st.cache_resource(show_spinner=False)
-def get_forecaster() -> Forecaster:
+def get_forecaster(cache_key: str) -> Forecaster:
     return Forecaster()
 
 
 @st.cache_data(show_spinner="Preparing forecasts")
-def get_data():
+def get_data(cache_key: str):
     df = F.load()
-    fc = get_forecaster()
+    fc = get_forecaster(cache_key)
     nxt = fc.next_month_rows(df)
     nxt = nxt.join(fc.explain(nxt).add_prefix("why_"))
     return df, nxt, fc.test_predictions(df), fc.category_error(), fc.results
@@ -228,9 +240,8 @@ def why_html(row, item, market_name, change, latest, target, anim_class) -> str:
                      else "Recent national prices for this item"),
         "market": ("This market's recent prices", sentence("; ".join(market_bits)) or "Recent prices in this market"),
         "season": ("Time of year", f"How prices of {item_phrase(item)} usually move in {mt}"),
-        "weather": ("Rainfall and temperature", f"Usual {mt} rain here {row['rain_mm']:.0f} mm; "
-                    f"{m1} had {row['rain_prev_month_mm']:.0f} mm"),
-        "fx": ("Exchange rate", f"Rs {row['lkr_per_usd']:.0f} per US dollar in {m1}"),
+        "weather": ("Rainfall and temperature", f"{mt} rain {row['rain_mm']:.0f} mm (usual {row['rain_normal_mm']:.0f} mm), "
+                    f"{row['temp_mean_c']:.1f} °C (usual {row['temp_normal_c']:.1f} °C); {m1} had {row['rain_prev_month_mm']:.0f} mm rain"),
         "item": ("The item and the market", f"What is typical for {item_phrase(item)} in {market_name}"),
         "base": ("Starting point", "The average monthly change across all items"),
     }
@@ -346,7 +357,7 @@ def compare_map(rows, market):
 
 # ---------------------------------------------------------------- page
 st.markdown(CSS, unsafe_allow_html=True)
-df, nxt, track, cat_err, results = get_data()
+df, nxt, track, cat_err, results = get_data(CACHE_KEY)
 nxt = nxt.assign(market_name=nxt["market"].map(clean_market))
 target = nxt["date"].iloc[0]
 latest = df["date"].max()
@@ -372,9 +383,54 @@ default_market = (markets.index(prev_market) if prev_market in markets
 with c2:
     market = st.selectbox("Market", markets, index=default_market, format_func=clean_market, key="market")
 
-row = item_rows[item_rows["market"] == market].iloc[0].copy()
-if st.session_state.get("last_pick") != (item, market):
-    st.session_state["last_pick"] = (item, market)
+# ---- the forecast month's weather: pre-filled with normal, changeable by the user
+fc = get_forecaster(CACHE_KEY)
+WHY_COLS = [c for c in nxt.columns if c.startswith("why_")]
+base = item_rows[item_rows["market"] == market].drop(columns=WHY_COLS)
+b = base.iloc[0]
+month = target.strftime("%B")
+limits = fc.input_limits(b)
+defaults = {f"rain_{b['market_id']}": round(float(b["rain_normal_mm"])),
+            f"temp_{b['market_id']}": round(float(b["temp_normal_c"]), 1)}
+for key, value in defaults.items():
+    st.session_state.setdefault(key, value)
+
+
+def reset_conditions(values=defaults):
+    for key, value in values.items():
+        st.session_state[key] = value
+
+
+st.markdown(f'<p class="cond-head"><b>{month} weather in {html.escape(clean_market(market))}.</b> Pre-filled with '
+            f'the usual {month} weather there. Change it if you expect a wetter, drier, hotter or cooler month.</p>',
+            unsafe_allow_html=True)
+k2, k3, k4, _ = st.columns([4, 4, 2, 4], gap="medium", vertical_alignment="bottom")
+lo, hi = limits["rain_mm"]
+with k2:
+    rain = st.number_input("Rainfall (mm)", min_value=float(round(lo)), max_value=float(round(hi)),
+                           step=10.0, format="%.0f", key=f"rain_{b['market_id']}",
+                           help=f"Usual {month} rainfall here: {b['rain_normal_mm']:.0f} mm. "
+                                f"Limited to {lo:.0f}–{hi:.0f} mm, the range the model was trained on.")
+lo, hi = limits["temp_mean_c"]
+with k3:
+    temp = st.number_input("Temperature (°C)", min_value=round(lo, 1), max_value=round(hi, 1), step=0.1,
+                           format="%.1f", key=f"temp_{b['market_id']}",
+                           help=f"Usual {month} average here: {b['temp_normal_c']:.1f} °C. "
+                                f"Limited to {lo:.1f}–{hi:.1f} °C, the range the model was trained on.")
+with k4:
+    st.button("Use usual", on_click=reset_conditions, use_container_width=True,
+              help="Go back to this market's usual weather for the month")
+custom = any(abs(st.session_state[k] - v) > 1e-6 for k, v in defaults.items())
+
+cond = fc.with_conditions(base, rain_mm=rain, temp_mean_c=temp)
+cond = cond.join(fc.explain(cond).add_prefix("why_"))
+row = cond.iloc[0].copy()
+# Compare markets: other markets keep their usual weather; this one uses the values above
+item_rows = item_rows.copy()
+item_rows.loc[item_rows["market"] == market, "forecast_lkr"] = row["forecast_lkr"]
+
+if st.session_state.get("last_pick") != (item, market, round(float(row["forecast_lkr"]), 2)):
+    st.session_state["last_pick"] = (item, market, round(float(row["forecast_lkr"]), 2))
     st.session_state["anim"] = "b" if st.session_state.get("anim") == "a" else "a"
 anim_class = f"v-{st.session_state['anim']}"
 market_name = clean_market(market)
@@ -418,11 +474,12 @@ with right:
             premium = (f"<small>{abs(gap):.0f}% {'above' if gap > 0 else 'below'} the national median</small>")
         else:
             premium = "<small>Close to the national median</small>"
-    month = target.strftime("%B")
     missing = ("" if pd.notna(last) else
                "No price was recorded in this market last month, so the forecast starts from the national median. ")
-    note = (f"Based on WFP market prices up to {latest.strftime('%B %Y')}. {missing}"
-            f"{month}'s weather isn't known yet, so the forecast uses this market's usual {month} rainfall.")
+    conditions = (f"It uses your {month} weather: {rain:.0f} mm of rain and {temp:.1f} °C."
+                  if custom else
+                  f"{month}'s weather isn't known yet, so it uses this market's usual {month} weather.")
+    note = f"Based on WFP market prices up to {latest.strftime('%B %Y')}. {missing}{conditions}"
     facts = "".join([
         f'<div class="fact"><dt>{latest.strftime("%B")} price here</dt><dd>{last_html}{premium}</dd></div>',
         f'<div class="fact"><dt>{latest.strftime("%B")} national median</dt><dd>{rupees(national)}</dd></div>',
@@ -474,7 +531,12 @@ with tab_about:
 <h3>How the forecast works</h3>
 <p>For every item and market, the model starts from last month's price and predicts how much it will change.
 It looks at recent price trends in that market and across the country, how far the market sits from the
-national price, the time of year, rainfall and the rupee exchange rate.</p>
+national price, the time of year, and how the month's rainfall and temperature differ from normal.</p>
+<p>You enter rainfall and temperature as ordinary numbers. The model sees them as the difference from this
+market's 2004–2022 average for the month. Tree models can't extrapolate beyond the values they were trained on,
+so the input boxes only accept values inside that range.</p>
+<p>The exchange rate isn't used. It is one value for the whole country each month, and with about two years of
+data the model could not learn a reliable effect from it.</p>
 <p>The "Why this forecast?" tab splits each forecast into these reasons using SHAP values, a standard way
 to show how much each input moved a tree model's prediction.</p>
 <p>Two gradient-boosting models, CatBoost and LightGBM, each make a forecast and the app shows their average.

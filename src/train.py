@@ -354,6 +354,9 @@ def main() -> None:
         "lightgbm_params": {**lgb_params, "n_estimators": int(lgb_iters * REFIT_ITER_FACTOR)},
         "lgb_categories": categories,
         "item_medians": medians_tv,
+        # what the model saw for the inputs users can set in the app (limits for its input boxes)
+        "input_ranges": {c: [round(float(trval[c].min()), 4), round(float(trval[c].max()), 4)]
+                         for c in ("rain_anomaly", "temp_anomaly")},
         "test_metrics": test_res[final_key],
     }
     (MODELS / "model_meta.json").write_text(json.dumps(meta, indent=2))

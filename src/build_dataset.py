@@ -2,6 +2,7 @@
 
 Input : data/raw/wfp_food_prices_lka.csv, data/raw/weather_daily_by_market.csv
 Output: data/processed/sl_food_prices.csv   (one row = one item, one market, one month)
+        data/processed/weather_normals.csv  (usual rainfall and temperature per market and calendar month)
         reports/cleaning_summary.txt
 
 Run from the project root:
@@ -16,6 +17,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed" / "sl_food_prices.csv"
+NORMALS_OUT = ROOT / "data" / "processed" / "weather_normals.csv"
+# "Normal" weather is averaged over years before any training data (which starts June 2023),
+# so the test months never influence what counts as normal.
+NORMALS_YEARS = (2004, 2022)
 SUMMARY = ROOT / "reports" / "cleaning_summary.txt"
 
 # A price more than this many times above or below the same item's median
@@ -72,6 +77,18 @@ def monthly_weather() -> pd.DataFrame:
     return m
 
 
+def weather_normals() -> pd.DataFrame:
+    """Average monthly rainfall and temperature per market and calendar month, 2004-2022."""
+    w = pd.read_csv(RAW / "weather_daily_by_market.csv", parse_dates=["time"])
+    w = w[w["time"].dt.year.between(*NORMALS_YEARS)]
+    w["year"], w["month_num"] = w["time"].dt.year, w["time"].dt.month
+    monthly = (w.groupby(["market_id", "year", "month_num"])
+               .agg(rain=("precipitation_sum", "sum"), temp=("temperature_2m_mean", "mean")).reset_index())
+    normals = (monthly.groupby(["market_id", "month_num"])
+               .agg(rain_normal_mm=("rain", "mean"), temp_normal_c=("temp", "mean")).reset_index())
+    return normals.round(2)
+
+
 def add_lags(df: pd.DataFrame) -> pd.DataFrame:
     """Previous-month prices: what a shopper or trader would know when predicting."""
     df = df.sort_values(["market_id", "commodity", "month"])
@@ -122,6 +139,9 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT, index=False)
+    normals = weather_normals()
+    normals.to_csv(NORMALS_OUT, index=False)
+    log.append(f"weather normals ({NORMALS_YEARS[0]}-{NORMALS_YEARS[1]}): {normals['market_id'].nunique()} markets x 12 months")
 
     log.append(f"final rows: {len(df):,}  columns: {df.shape[1]}")
     log.append(f"date range: {df['date'].min():%Y-%m} to {df['date'].max():%Y-%m}")

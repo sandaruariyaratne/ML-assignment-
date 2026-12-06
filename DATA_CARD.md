@@ -32,6 +32,7 @@ Scripts: `src/download_data.py` then `src/build_dataset.py`.
 5. Calculated the monthly LKR/USD rate from WFP's own conversion (sum of LKR prices ÷ sum of USD prices that month).
 6. Summed daily rainfall and averaged daily temperature by market and month from Open-Meteo.
 7. Added last month's price in the same market and last month's national median price for the item.
+8. Wrote a second file, `data/processed/weather_normals.csv`: each market's average monthly rainfall and temperature over 2004–2022 (43 locations × 12 months), from the same Open-Meteo download. The model compares each month's weather with these normals.
 
 ## Columns
 
@@ -51,11 +52,22 @@ Scripts: `src/download_data.py` then `src/build_dataset.py`.
 | `price_lkr` | float | **Target.** Retail price in Sri Lankan rupees per `unit` |
 | `price_prev_month` | float | Same item, same market, previous month. Empty when that month wasn't recorded (2,878 rows) |
 | `national_median_prev_month` | float | Median price of the item across all markets in the previous month. Empty for 341 rows |
-| `lkr_per_usd` | float | Exchange rate for the month (LKR per 1 USD) |
+| `lkr_per_usd` | float | Exchange rate for the month (LKR per 1 USD). Kept in the dataset but not used by the final model |
 | `rain_mm` | float | Total rainfall at the market that month, mm |
 | `rain_prev_month_mm` | float | Total rainfall the previous month, mm |
 | `rain_3m_mm` | float | Total rainfall over this month and the two before it, mm (empty for the first row, January 2004) |
 | `temp_mean_c` | float | Average daily temperature that month, °C |
+
+## Companion file: weather normals
+
+[`data/processed/weather_normals.csv`](data/processed/weather_normals.csv), 516 rows:
+
+| Column | Type | Description |
+|---|---|---|
+| `market_id` | int | WFP market ID |
+| `month_num` | int | Month, 1–12 |
+| `rain_normal_mm` | float | Average total rainfall for that month, 2004–2022, mm |
+| `temp_normal_c` | float | Average daily temperature for that month, 2004–2022, °C |
 
 ## Known limitations
 

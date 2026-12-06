@@ -23,8 +23,7 @@ REASONS = {
     "national": ["national_momentum", "log_national_median_prev_month"],
     "market": ["log_ref_price", "market_momentum", "market_premium", "prev_month_missing"],
     "season": ["month_num"],
-    "weather": ["rain_mm", "rain_prev_month_mm", "rain_3m_mm", "temp_mean_c"],
-    "fx": ["lkr_per_usd"],
+    "weather": ["rain_anomaly", "rain_prev_anomaly", "rain_3m_anomaly", "temp_anomaly"],
     "item": ["commodity", "category", "unit", "market", "district", "province", "latitude", "longitude"],
 }
 
@@ -94,25 +93,44 @@ class Forecaster:
         rows = rows.join(national_at(latest, "national_median_prev_month"), on="commodity")
         rows = rows.join(national_at(prev2, "national_median_2m_ago"), on="commodity")
 
-        # Weather: last two months are known; the target month uses the market's usual weather
-        wx = df.drop_duplicates(["market_id", "date"])[["market_id", "date", "month_num", "rain_mm", "temp_mean_c"]]
-        rain_latest = wx[wx["date"] == latest].set_index("market_id")["rain_mm"]
-        rain_prev2 = wx[wx["date"] == prev2].set_index("market_id")["rain_mm"]
-        month_wx = wx[wx["month_num"] == target.month]
-        clim = month_wx.groupby("market_id")[["rain_mm", "temp_mean_c"]].mean()
-        all_markets = month_wx[["rain_mm", "temp_mean_c"]].mean()
-
-        rows["rain_mm"] = rows["market_id"].map(clim["rain_mm"]).fillna(all_markets["rain_mm"])
-        rows["temp_mean_c"] = rows["market_id"].map(clim["temp_mean_c"]).fillna(all_markets["temp_mean_c"])
-        rows["rain_prev_month_mm"] = rows["market_id"].map(rain_latest).fillna(rows["rain_mm"])
-        rows["rain_3m_mm"] = (rows["rain_mm"] + rows["rain_prev_month_mm"]
-                              + rows["market_id"].map(rain_prev2).fillna(rows["rain_mm"]))
-        rows["lkr_per_usd"] = df.loc[df["date"] == latest, "lkr_per_usd"].iloc[0]
         rows["date"] = target
         rows["year"] = target.year
         rows["month_num"] = target.month
+        rows = F.add_normals(rows)
+
+        # Weather for the last two months is known; the target month starts at the market's normal
+        wx = df.drop_duplicates(["market_id", "date"])[["market_id", "date", "rain_mm"]]
+        rain_latest = wx[wx["date"] == latest].set_index("market_id")["rain_mm"]
+        rain_prev2 = wx[wx["date"] == prev2].set_index("market_id")["rain_mm"]
+        rows["rain_prev_month_mm"] = rows["market_id"].map(rain_latest).fillna(rows["rain_normal_prev_mm"])
+        rows["rain_2m_ago_mm"] = rows["market_id"].map(rain_prev2).fillna(
+            rows["rain_normal_3m_mm"] - rows["rain_normal_mm"] - rows["rain_normal_prev_mm"])
+        rows["lkr_per_usd"] = df.loc[df["date"] == latest, "lkr_per_usd"].iloc[0]  # shown only, not a model input
+        return self.with_conditions(rows)
+
+    def with_conditions(self, rows: pd.DataFrame, rain_mm=None, temp_mean_c=None) -> pd.DataFrame:
+        """Set the forecast month's rainfall and temperature, then re-forecast.
+
+        None means the market's normal weather for that month. The model sees the values as
+        differences from normal.
+        """
+        rows = rows.copy()
+        rows["rain_mm"] = rows["rain_normal_mm"] if rain_mm is None else rain_mm
+        rows["temp_mean_c"] = rows["temp_normal_c"] if temp_mean_c is None else temp_mean_c
+        rows["rain_3m_mm"] = rows["rain_mm"] + rows["rain_prev_month_mm"] + rows["rain_2m_ago_mm"]
         rows["forecast_lkr"] = self.predict(rows)
         return rows
+
+    def input_limits(self, row: pd.Series) -> dict:
+        """Range of rainfall and temperature the model saw in training, for one row,
+        in the units a user types (mm, degrees C)."""
+        r = self.meta["input_ranges"]
+        k = F.RAIN_SMOOTH_MM
+        return {
+            "rain_mm": (max(0.0, (row["rain_normal_mm"] + k) * np.exp(r["rain_anomaly"][0]) - k),
+                        (row["rain_normal_mm"] + k) * np.exp(r["rain_anomaly"][1]) - k),
+            "temp_mean_c": (row["temp_normal_c"] + r["temp_anomaly"][0], row["temp_normal_c"] + r["temp_anomaly"][1]),
+        }
 
     # ------------------------------------------------------------ track record
     def test_predictions(self, df: pd.DataFrame) -> pd.DataFrame:
