@@ -124,6 +124,25 @@ dl.facts { margin: .4rem 0 0; }
 [data-testid="stTabs"] button p { font-size: 1.02rem; font-weight: 700; }
 .foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
 .foot a, .note a { color: var(--leaf); }
+/* why this forecast */
+.why-lead { max-width: 62ch; margin: .3rem 0 1.1rem; }
+.why-row { display: grid; grid-template-columns: minmax(12rem, 1.2fr) minmax(10rem, 1fr) 4.6rem; gap: .4rem 1.4rem;
+           align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.why-name { font-weight: 700; color: var(--leaf); }
+.why-detail { display: block; color: var(--muted); font-size: .88rem; font-weight: 400; margin-top: .1rem; }
+.why-track { position: relative; height: 14px; }
+.why-track::before { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1px; background: #8A9A8E; }
+.why-bar { position: absolute; top: 0; height: 14px; border-radius: 3px; animation: grow-a .9s cubic-bezier(.2,.8,.3,1) both .25s; }
+.why.v-b .why-bar { animation-name: grow-b; }
+.why-bar.up { background: var(--chilli); left: 50%; transform-origin: left center; }
+.why-bar.down { background: var(--lagoon); right: 50%; transform-origin: right center; }
+.why-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.why-val.up { color: var(--chilli); } .why-val.down { color: var(--lagoon); } .why-val.flat { color: var(--muted); }
+.why-total { border-bottom: 2px solid var(--leaf); }
+@keyframes grow-a { from { transform: scaleX(0); } }
+@keyframes grow-b { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .why-bar { animation: none !important; } }
+@media (max-width: 640px) { .why-row { grid-template-columns: 1fr 4.6rem; } .why-track { grid-column: 1 / -1; grid-row: 2; } }
 .about h3 { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; color: var(--leaf); font-size: 1.7rem; margin-top: 1.4rem; }
 .about p, .about li { max-width: 68ch; line-height: 1.55; }
 @media (max-width: 640px) { .brand-note { margin-left: 0; flex-basis: 100%; } }
@@ -141,7 +160,9 @@ def get_forecaster() -> Forecaster:
 def get_data():
     df = F.load()
     fc = get_forecaster()
-    return df, fc.next_month_rows(df), fc.test_predictions(df), fc.category_error(), fc.results
+    nxt = fc.next_month_rows(df)
+    nxt = nxt.join(fc.explain(nxt).add_prefix("why_"))
+    return df, nxt, fc.test_predictions(df), fc.category_error(), fc.results
 
 
 def clean_market(name: str) -> str:
@@ -170,6 +191,73 @@ def odometer(text: str) -> str:
 
 def item_phrase(item: str) -> str:
     return item[0].lower() + item[1:]
+
+
+def sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def pct_text(v: float) -> str:
+    return "0%" if abs(v) < 0.05 else f"{'+' if v > 0 else '−'}{abs(v):.1f}%"
+
+
+def why_html(row, item, market_name, change, latest, target, anim_class) -> str:
+    """Rows of reasons with bars, from the forecast's SHAP values (see Forecaster.explain)."""
+    m1, m2, mt = latest.strftime("%B"), (latest - pd.DateOffset(months=1)).strftime("%B"), target.strftime("%B")
+
+    def moved(new, old):
+        if pd.isna(new) or pd.isna(old) or old <= 0:
+            return None
+        return (new / old - 1) * 100
+
+    nat = moved(row["national_median_prev_month"], row["national_median_2m_ago"])
+    here = moved(row["price_prev_month"], row["price_2m_ago"])
+    gap = moved(row["price_prev_month"], row["national_median_prev_month"])
+    def word(v):
+        return "about the same" if abs(v) < 0.5 else f"{'up' if v > 0 else 'down'} {abs(v):.0f}%"
+    market_bits = []
+    if here is not None:
+        market_bits.append(f"{word(here)} from {m2} to {m1}")
+    if gap is not None:
+        market_bits.append("close to the national price" if abs(gap) < 2 else
+                           f"{abs(gap):.0f}% {'above' if gap > 0 else 'below'} the national price")
+    if pd.isna(row["price_prev_month"]):
+        market_bits = [f"no price recorded here in {m1}"]
+    reasons = {
+        "national": ("Nationwide price trend", f"National median {word(nat)} from {m2} to {m1}" if nat is not None
+                     else "Recent national prices for this item"),
+        "market": ("This market's recent prices", sentence("; ".join(market_bits)) or "Recent prices in this market"),
+        "season": ("Time of year", f"How prices of {item_phrase(item)} usually move in {mt}"),
+        "weather": ("Rainfall and temperature", f"Usual {mt} rain here {row['rain_mm']:.0f} mm; "
+                    f"{m1} had {row['rain_prev_month_mm']:.0f} mm"),
+        "fx": ("Exchange rate", f"Rs {row['lkr_per_usd']:.0f} per US dollar in {m1}"),
+        "item": ("The item and the market", f"What is typical for {item_phrase(item)} in {market_name}"),
+        "base": ("Starting point", "The average monthly change across all items"),
+    }
+    total = row["why_total"]
+    # scale so the reasons add up to the expected change shown above (the two models are averaged in
+    # rupees, their explanations in log units, so the raw values differ from it by a fraction of a percent)
+    scale = change / (total * 100) if abs(total) > 0.005 else 1.0
+    vals = {k: row[f"why_{k}"] * 100 * scale for k in reasons}
+    order = sorted((k for k in reasons if k != "base"), key=lambda k: -abs(vals[k])) + ["base"]
+    biggest = max([abs(v) for v in vals.values()] + [abs(change)]) or 1.0  # the total is drawn too
+
+    def line(name, detail, v, extra=""):
+        cls = "flat" if abs(v) < 0.05 else ("up" if v > 0 else "down")
+        bar = "" if cls == "flat" else f'<span class="why-bar {cls}" style="width:{abs(v) / biggest * 50:.1f}%"></span>'
+        return (f'<div class="why-row {extra}"><div class="why-name">{html.escape(name)}'
+                f'<span class="why-detail">{html.escape(detail)}</span></div>'
+                f'<div class="why-track" aria-hidden="true">{bar}</div>'
+                f'<div class="why-val {cls}">{pct_text(v)}</div></div>')
+
+    top = order[0]
+    lead = (f"The model expects {html.escape(item_phrase(item))} in {html.escape(market_name)} to be "
+            f"<b>{pct_text(change)}</b> compared with {m1}. The biggest reason: "
+            f"<b>{html.escape(reasons[top][0].lower())}</b> ({pct_text(vals[top])}). "
+            "Red pushes the price up, blue pulls it down.")
+    body = "".join(line(*reasons[k], vals[k]) for k in order)
+    body += line("Expected change", f"{m1} price to the {mt} forecast", change, "why-total")
+    return f'<div class="why {anim_class}"><p class="why-lead">{lead}</p>{body}</div>'
 
 
 # ---------------------------------------------------------------- charts
@@ -345,7 +433,13 @@ with right:
     st.markdown(f'<dl class="facts">{facts}</dl><p class="note">{note}</p>', unsafe_allow_html=True)
 
 # ---- tabs
-tab_hist, tab_cmp, tab_about = st.tabs(["Price history", "Compare markets", "About the model"])
+tab_why, tab_hist, tab_cmp, tab_about = st.tabs(
+    ["Why this forecast?", "Price history", "Compare markets", "About the model"])
+
+with tab_why:
+    st.markdown(why_html(row, item, market_name, change, latest, target, anim_class), unsafe_allow_html=True)
+    st.caption("Each reason's share is worked out with SHAP values from both models and scaled to add up to the "
+               "expected change. Reasons overlap: for example, the time of year and the item act together.")
 
 with tab_hist:
     st.plotly_chart(history_chart(df, track, row, item, market_name), use_container_width=True,
@@ -381,6 +475,8 @@ with tab_about:
 <p>For every item and market, the model starts from last month's price and predicts how much it will change.
 It looks at recent price trends in that market and across the country, how far the market sits from the
 national price, the time of year, rainfall and the rupee exchange rate.</p>
+<p>The "Why this forecast?" tab splits each forecast into these reasons using SHAP values, a standard way
+to show how much each input moved a tree model's prediction.</p>
 <p>Two gradient-boosting models, CatBoost and LightGBM, each make a forecast and the app shows their average.
 Both were tuned on data from July to December 2024 and tested on January to September 2025, months they had
 never seen.</p>

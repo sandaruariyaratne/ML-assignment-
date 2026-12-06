@@ -18,6 +18,16 @@ import features as F
 MODELS = F.ROOT / "models"
 RESULTS = F.ROOT / "reports" / "model_results.json"
 
+# Model inputs grouped into reasons a person can follow, for "Why this forecast?"
+REASONS = {
+    "national": ["national_momentum", "log_national_median_prev_month"],
+    "market": ["log_ref_price", "market_momentum", "market_premium", "prev_month_missing"],
+    "season": ["month_num"],
+    "weather": ["rain_mm", "rain_prev_month_mm", "rain_3m_mm", "temp_mean_c"],
+    "fx": ["lkr_per_usd"],
+    "item": ["commodity", "category", "unit", "market", "district", "province", "latitude", "longitude"],
+}
+
 
 class Forecaster:
     def __init__(self) -> None:
@@ -38,6 +48,26 @@ class Forecaster:
         lg = self.lgb.predict(Xl)
         ref = X["ref_price"].to_numpy()
         return (ref * np.exp(cb) + ref * np.exp(lg)) / 2
+
+    def explain(self, rows: pd.DataFrame) -> pd.DataFrame:
+        """How much each group of inputs moved each forecast, in log-change units.
+
+        Uses SHAP values, which both libraries compute exactly for tree models: for every row,
+        the contributions plus a base value add up to the model's predicted log change. The two
+        models' values are averaged, like their forecasts. Columns: one per REASONS group, plus
+        "base" (the average change the model starts from) and "total".
+        """
+        X = F.add_features(rows, self.meta["item_medians"])
+        cb = self.cb.get_feature_importance(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES), type="ShapValues")
+        Xl = X[F.FEATURES].copy()
+        for c in F.CAT_FEATURES:
+            Xl[c] = pd.Categorical(Xl[c], categories=self.meta["lgb_categories"][c])
+        lg = self.lgb.predict(Xl, pred_contrib=True)
+        shap = pd.DataFrame((cb + lg) / 2, columns=F.FEATURES + ["base"], index=rows.index)
+        out = pd.DataFrame({group: shap[cols].sum(axis=1) for group, cols in REASONS.items()})
+        out["base"] = shap["base"]
+        out["total"] = shap.sum(axis=1)
+        return out
 
     # ------------------------------------------------------------ next month
     def next_month_rows(self, df: pd.DataFrame) -> pd.DataFrame:

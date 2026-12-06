@@ -88,6 +88,7 @@ Full results, tuning details and limitations: [reports/model_results.md](reports
 **Pola** (Sinhala for "market"), live at <https://food-prices-predictor.streamlit.app>, forecasts next month's retail price of a food item in any of 36 markets.
 
 - Pick a food item and a market. A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
+- **Why this forecast?** splits each forecast into plain-language reasons (nationwide trend, this market's recent prices, time of year, rainfall, exchange rate), using SHAP values from both models.
 - **Price history** shows the market's prices since June 2023, the national median, and the model's 2025 forecasts against what actually happened.
 - **Compare markets** ranks every market's forecast for the item and shows them on a map.
 - **About the model** explains in plain language how the forecast works and how accurate it is.
