@@ -9,7 +9,7 @@ Food prices in Sri Lanka rose sharply during and after the 2022 economic crisis.
 | What | Link |
 |---|---|
 | Dataset | [data/processed/sl_food_prices.csv](https://github.com/sandaruariyaratne/ML-assignment-/blob/main/data/processed/sl_food_prices.csv) ([data card](https://github.com/sandaruariyaratne/ML-assignment-/blob/main/DATA_CARD.md)) |
-| Deployed app | _to be added after deployment_ |
+| Deployed app | <https://food-prices-predictor.streamlit.app> |
 | Report | _to be added_ |
 
 ## Dataset
@@ -85,7 +85,7 @@ Full results, tuning details and limitations: [reports/model_results.md](reports
 
 ## The app: Pola
 
-**Pola** (Sinhala for "market") forecasts next month's retail price of a food item in any of 36 markets.
+**Pola** (Sinhala for "market"), live at <https://food-prices-predictor.streamlit.app>, forecasts next month's retail price of a food item in any of 36 markets.
 
 - Pick a food item and a market. A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
 - **Price history** shows the market's prices since June 2023, the national median, and the model's 2025 forecasts against what actually happened.
