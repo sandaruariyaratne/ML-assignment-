@@ -1,6 +1,6 @@
 # Model results
 
-Produced by `python src/train.py` (30 random-search trials per model). Raw numbers: `model_results.json`, `tuning_catboost.csv`, `tuning_lightgbm.csv`, `training_log.txt`.
+Produced by `notebooks/food_price_pipeline.ipynb` (30 random-search trials per model). Raw numbers: `model_results.json`, `tuning_catboost.csv`, `tuning_lightgbm.csv`, `training_log.txt`.
 
 ## Task
 
@@ -34,13 +34,13 @@ After tuning, every model was refitted on train + validation and scored once on 
 
 ### Why weather is given as a difference from normal, and why the exchange rate is not used
 
-Tree models cannot extrapolate: for any input outside the training range they give the same answer as at the edge of that range. An earlier version used raw rainfall in mm and the raw LKR/USD rate. The rate rose above its training maximum after June 2024, so every higher value gave the same forecast, and a raw rainfall figure means something different in a wet market than in a dry one. Expressing weather as the difference from the market's own normal keeps the inputs in a familiar range and makes them comparable across markets.
+Tree models cannot extrapolate: for any input outside the training range they give the same answer as at the edge of that range. An earlier version used raw rainfall in mm and the raw LKR/USD rate. The training months (June 2023 – June 2024) ran from 299 to 328 LKR per USD; after that the rupee strengthened, and 8 of the 15 later months were below anything seen in training. Any rate outside that range got the same forecast as the nearest edge, so the model could not respond to it, and a raw rainfall figure means something different in a wet market than in a dry one. Expressing weather as the difference from the market's own normal keeps the inputs in a familiar range and makes them comparable across markets.
 
 The exchange rate was tried three ways, all scored on validation:
 
 | Version | Exchange-rate input | Validation MAPE | Problem |
 |---|---|---|---|
-| A | raw LKR/USD level | 10.49% | flat forecast above the training maximum |
+| A | raw LKR/USD level | 10.49% | no response to rates outside the training range |
 | B | change since last month | 10.44% | effects with no economic sense (a weaker rupee lowering prices) |
 | C | change, forced to only raise prices (monotone constraint) | 10.36% | CatBoost ignored the constraint in 787 of 1,119 forecasts |
 | **D (final)** | **not used** | **10.42%** | — |

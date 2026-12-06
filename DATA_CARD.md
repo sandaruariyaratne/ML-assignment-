@@ -23,12 +23,12 @@ Monthly retail prices of 42 food items in 42 markets across all 9 provinces of S
 
 ## How it was built
 
-Scripts: `src/download_data.py` then `src/build_dataset.py`.
+Built in [`notebooks/food_price_pipeline.ipynb`](notebooks/food_price_pipeline.ipynb), sections 2 (data collection) and 4 (data cleaning).
 
 1. Downloaded 34,261 WFP price records.
 2. Dropped 194 "National Average" rows, which are summaries rather than real markets.
 3. Kept retail prices only and dropped 635 wholesale rows (this also removes the one wholesale-only market, Economic Centre-Maradagahamula).
-4. Removed 3 likely data-entry errors: prices more than 4× above or below the same item's median across all markets in that month.
+4. Removed 3 extreme prices, more than 4× above or below the same item's median across all markets in that month. All three are red rice in Jaffna in 2006–07, during the civil war, so they may be real prices rather than errors.
 5. Calculated the monthly LKR/USD rate from WFP's own conversion (sum of LKR prices ÷ sum of USD prices that month).
 6. Summed daily rainfall and averaged daily temperature by market and month from Open-Meteo.
 7. Added last month's price in the same market and last month's national median price for the item.

@@ -14,7 +14,7 @@ Food prices in Sri Lanka rose sharply during and after the 2022 economic crisis.
 
 ## Dataset
 
-Built by `src/download_data.py` and `src/build_dataset.py` from two open sources:
+Built in [`notebooks/food_price_pipeline.ipynb`](notebooks/food_price_pipeline.ipynb) (sections 2–4) from two open sources:
 
 - **WFP food prices for Sri Lanka** from the World Food Programme on the Humanitarian Data Exchange, licence CC BY-IGO: <https://data.humdata.org/dataset/wfp-food-prices-for-sri-lanka>
 - **Daily historical weather** for each market location from the Open-Meteo API, licence CC BY 4.0: <https://open-meteo.com/>
@@ -27,19 +27,17 @@ Direct CSV download: <https://raw.githubusercontent.com/sandaruariyaratne/ML-ass
 
 ```
 data/
-  raw/          downloaded files (not committed; re-created by the download script)
+  raw/          downloaded files (not committed; re-created by the notebook)
   processed/    sl_food_prices.csv, the cleaned dataset used for modelling
                 weather_normals.csv, each market's 2004–2022 average rainfall and temperature by month
-src/
-  download_data.py   downloads WFP prices and Open-Meteo weather
-  build_dataset.py   cleans and joins them into one table
-  features.py        model features and the time-based train/validation/test split
-  train.py           baselines, CatBoost and LightGBM tuning, evaluation, saved models
-  forecast.py        loads the models and builds next month's forecasts (used by the app)
+notebooks/
+  food_price_pipeline.ipynb   the whole pipeline: data collection, EDA, cleaning, features,
+                              training, tuning, evaluation, interpretation, saved models
+src/            used by the app
+  features.py        the model's features (the same definitions as in the notebook)
+  forecast.py        loads the models and builds next month's forecasts
 app/
   streamlit_app.py   the Pola web app
-notebooks/
-  01_eda.ipynb       exploratory data analysis and key findings
 models/         trained CatBoost and LightGBM models and model_meta.json
 reports/        cleaning summary, figures (reports/figures/), model_results.md, tuning tables
 ```
@@ -54,25 +52,27 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-To run the notebooks as well, install the extra tools:
+To run the notebook as well, install the extra tools:
 
 ```bash
 pip install -r requirements-dev.txt
 ```
 
-## Rebuild the dataset
+## Build the dataset and train the model
+
+Everything is in one notebook, [`notebooks/food_price_pipeline.ipynb`](notebooks/food_price_pipeline.ipynb), with a section for each step: problem definition, data collection, EDA, cleaning, feature engineering, the time-based split, preprocessing, model selection, baselines, training, hyperparameter tuning, evaluation, interpretation (feature importance and SHAP) and saving the model for the app. Open it and run all cells:
 
 ```bash
-python src/download_data.py   # takes about 10–20 minutes (weather for 43 market locations)
-python src/build_dataset.py
+jupyter lab notebooks/food_price_pipeline.ipynb
 ```
 
-## Train the model
+Or run it from the command line:
 
 ```bash
-python src/train.py              # 30 tuning trials per model, a few minutes
-python src/train.py --trials 5   # quicker run
+jupyter nbconvert --to notebook --execute --inplace notebooks/food_price_pipeline.ipynb
 ```
+
+Raw data is downloaded only if `data/raw/` is empty (the weather download takes 10–20 minutes). Tuning takes a few minutes. If you change a feature in the notebook, make the same change in `src/features.py`, which the app uses.
 
 The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2024 (tuning and model choice) and test Jan – Sep 2025 (scored once). The final model is the average of a tuned **CatBoost** and a tuned **LightGBM** model, which predict the log change from last month's price. Weather enters as the difference from each market's normal for the month; the exchange rate was tested and left out (see the results write-up).
 
