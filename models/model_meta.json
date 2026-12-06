@@ -1,5 +1,5 @@
 {
-  "final_model": "Average of CatBoost + LightGBM",
+  "final_model": "CatBoost tuned",
   "target": "log change (log of price / reference price)",
   "features": [
     "commodity",
@@ -33,34 +33,34 @@
   "split": {
     "train": [
       "2023-06-01",
-      "2024-07-01"
+      "2025-02-01"
     ],
     "valid": [
-      "2024-07-01",
-      "2025-01-01"
+      "2025-02-01",
+      "2025-06-01"
     ],
-    "test_from": "2025-01-01",
+    "test_from": "2025-06-01",
     "pre_2023_data_used": false
   },
   "catboost_params": {
-    "iterations": 1776,
-    "loss_function": "Huber:delta=0.1",
-    "depth": 5,
-    "learning_rate": 0.03539211308101109,
-    "l2_leaf_reg": 1.140223567329999,
+    "iterations": 13,
+    "loss_function": "MAE",
+    "depth": 7,
+    "learning_rate": 0.04546515266857028,
+    "l2_leaf_reg": 2.485697037777786,
     "random_strength": 2.0,
-    "bagging_temperature": 0.6830489532424546,
+    "bagging_temperature": 0.43671738923236236,
     "one_hot_max_size": 2
   },
   "lightgbm_params": {
-    "n_estimators": 226,
+    "n_estimators": 28,
     "num_leaves": 15,
-    "learning_rate": 0.03723865739995956,
+    "learning_rate": 0.07437861696478101,
     "min_child_samples": 100,
-    "colsample_bytree": 0.943439167964553,
-    "subsample": 0.8789472116237456,
+    "colsample_bytree": 0.933071278423135,
+    "subsample": 0.8801060408008996,
     "subsample_freq": 1,
-    "reg_lambda": 0.019166024706981734,
+    "reg_lambda": 0.08651669568208027,
     "cat_smooth": 30.0
   },
   "lgb_categories": {
@@ -207,44 +207,44 @@
     ]
   },
   "item_medians": {
-    "Bananas": 192.0,
-    "Beans": 516.5,
-    "Beans (mung)": 1007.5,
-    "Cabbage": 309.08500000000004,
-    "Carrots": 401.20000000000005,
-    "Chili (red, dry raw)": 1023.335,
-    "Coconut": 83.12,
-    "Cowpeas (whole, average)": 904.085,
-    "Eggplants": 323.94,
-    "Eggs": 47.724999999999994,
-    "Fish (dry, katta)": 2161.25,
-    "Fish (dry, sprats)": 1170.5,
-    "Fish (goldstripe sardinella)": 898.5,
-    "Fish (jack)": 1677.915,
-    "Fish (sail fish)": 2416.67,
+    "Bananas": 184.5,
+    "Beans": 524.0,
+    "Beans (mung)": 943.5,
+    "Cabbage": 326.8,
+    "Carrots": 436.75,
+    "Chili (red, dry raw)": 883.0,
+    "Coconut": 90.0,
+    "Cowpeas (whole, average)": 862.5,
+    "Eggplants": 342.5,
+    "Eggs": 46.06,
+    "Fish (dry, katta)": 2145.0,
+    "Fish (dry, sprats)": 1145.415,
+    "Fish (goldstripe sardinella)": 897.25,
+    "Fish (jack)": 1668.75,
+    "Fish (sail fish)": 2411.25,
     "Fish (skipjack tuna)": 1200.0,
-    "Fish (trenched sardinella)": 894.375,
-    "Fish (yellowfin tuna)": 2074.4,
-    "Lentils": 312.91499999999996,
-    "Meat (chicken, broiler)": 1222.5,
-    "Onions (imported)": 276.125,
-    "Onions (red)": 352.53999999999996,
-    "Onions (red, imported)": 443.06,
-    "Onions (red, local)": 426.0,
-    "Papaya": 184.0,
-    "Pineapples": 450.75,
-    "Potatoes (imported)": 217.0,
-    "Potatoes (local)": 399.375,
-    "Pumpkin": 190.0,
+    "Fish (trenched sardinella)": 920.415,
+    "Fish (yellowfin tuna)": 2075.0,
+    "Lentils": 307.75,
+    "Meat (chicken, broiler)": 1205.75,
+    "Onions (imported)": 257.55,
+    "Onions (red)": 352.705,
+    "Onions (red, imported)": 439.355,
+    "Onions (red, local)": 422.25,
+    "Papaya": 186.25,
+    "Pineapples": 423.75,
+    "Potatoes (imported)": 216.0,
+    "Potatoes (local)": 398.575,
+    "Pumpkin": 207.0,
     "Rice (medium grain)": 220.0,
-    "Rice (white)": 244.0,
-    "Snake gourd": 296.65,
-    "Tomatoes": 331.75
+    "Rice (white)": 244.17,
+    "Snake gourd": 310.0,
+    "Tomatoes": 345.2
   },
   "input_ranges": {
     "rain_anomaly": [
-      -1.4041,
-      1.3047
+      -1.4376,
+      1.7224
     ],
     "temp_anomaly": [
       -1.9,
@@ -252,10 +252,10 @@
     ]
   },
   "test_metrics": {
-    "MAE_LKR": 63.17,
-    "RMSE_LKR": 105.17,
-    "MAPE_%": 11.48,
-    "R2": 0.9741,
-    "R2_log": 0.9699
+    "MAE_LKR": 65.34,
+    "RMSE_LKR": 111.95,
+    "MAPE_%": 12.65,
+    "R2": 0.9744,
+    "R2_log": 0.9686
   }
 }

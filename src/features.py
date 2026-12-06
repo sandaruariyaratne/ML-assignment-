@@ -12,8 +12,8 @@ NORMALS = ROOT / "data" / "processed" / "weather_normals.csv"
 
 # Time-based split (see the notebook, section 3.2: all ~35 markets report from June 2023)
 FULL_PANEL_START = "2023-06-01"
-VALID_START = "2024-07-01"
-TEST_START = "2025-01-01"
+VALID_START = "2025-02-01"
+TEST_START = "2025-06-01"
 
 CAT_FEATURES = ["commodity", "category", "unit", "market", "district", "province"]
 NUM_FEATURES = [

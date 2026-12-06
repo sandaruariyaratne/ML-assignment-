@@ -253,8 +253,8 @@ def why_html(row, item, market_name, change, latest, target, anim_class) -> str:
         "base": ("Starting point", "The average monthly change across all items"),
     }
     total = row["why_total"]
-    # scale so the reasons add up to the expected change shown above (the two models are averaged in
-    # rupees, their explanations in log units, so the raw values differ from it by a fraction of a percent)
+    # scale so the reasons add up to the expected change shown above (the explanation is in log units and
+    # the change in rupees, so the raw values differ from it by a fraction of a percent)
     scale = change / (total * 100) if abs(total) > 0.005 else 1.0
     vals = {k: row[f"why_{k}"] * 100 * scale for k in reasons}
     order = sorted((k for k in reasons if k != "base"), key=lambda k: -abs(vals[k])) + ["base"]
@@ -365,6 +365,9 @@ def compare_map(rows, market):
 # ---------------------------------------------------------------- page
 st.markdown(CSS, unsafe_allow_html=True)
 df, nxt, track, cat_err, results = get_data(CACHE_KEY)
+# Validation and test periods, for the text (from the split in features.py)
+VALID_FROM, TEST_FROM = pd.Timestamp(F.VALID_START), pd.Timestamp(F.TEST_START)
+VALID_TO, TEST_TO = TEST_FROM - pd.DateOffset(months=1), df["date"].max()
 nxt = nxt.assign(market_name=nxt["market"].map(clean_market))
 target = nxt["date"].iloc[0]
 latest = df["date"].max()
@@ -502,14 +505,14 @@ tab_why, tab_hist, tab_cmp, tab_about = st.tabs(
 
 with tab_why:
     st.markdown(why_html(row, item, market_name, change, latest, target, anim_class), unsafe_allow_html=True)
-    st.caption("Each reason's share is worked out with SHAP values from both models and scaled to add up to the "
+    st.caption("Each reason's share is worked out with SHAP values from the model and scaled to add up to the "
                "expected change. Reasons overlap: for example, the time of year and the item act together.")
 
 with tab_hist:
     st.plotly_chart(history_chart(df, track, row, item, market_name), use_container_width=True,
                     config={"displayModeBar": False})
-    st.caption("Hollow circles show what the model forecast for each month of 2025, before the real price was "
-               "known. The bar on the diamond is the likely range.")
+    st.caption(f"Hollow circles show what the model forecast for each test month ({TEST_FROM:%B} to "
+               f"{TEST_TO:%B %Y}), before the real price was known. The bar on the diamond is the likely range.")
 
 with tab_cmp:
     cheapest = item_rows.sort_values("forecast_lkr").iloc[0]
@@ -531,7 +534,11 @@ with tab_about:
     test = results.get("test", {})
     def m(name, key):
         return test.get(name, {}).get(key, float("nan"))
-    final = "CatBoost + LightGBM average"
+    final = fc.final_key
+    FINAL_TEXT = {
+        "CatBoost": "CatBoost did better on those months, so the app uses CatBoost.",
+        "LightGBM": "LightGBM did better on those months, so the app uses LightGBM.",
+    }.get(final, "Averaging the two did better on those months, so the app shows their average.")
     cat_rows = "".join(f"<li>{html.escape(GROUP_NAMES.get(k, k).capitalize())}: ±{v:.1f}%</li>"
                        for k, v in sorted(cat_err.items(), key=lambda kv: kv[1]))
     st.markdown(f"""<div class="about">
@@ -546,11 +553,11 @@ so the input boxes only accept values inside that range.</p>
 data the model could not learn a reliable effect from it.</p>
 <p>The "Why this forecast?" tab splits each forecast into these reasons using SHAP values, a standard way
 to show how much each input moved a tree model's prediction.</p>
-<p>Two gradient-boosting models, CatBoost and LightGBM, each make a forecast and the app shows their average.
-Both were tuned on data from July to December 2024 and tested on January to September 2025, months they had
-never seen.</p>
+<p>Two gradient-boosting models, CatBoost and LightGBM, were trained on data up to
+{VALID_FROM - pd.DateOffset(months=1):%B %Y} and tuned on {VALID_FROM:%B} to {VALID_TO:%B %Y}. {html.escape(FINAL_TEXT)} It was then tested on {TEST_FROM:%B} to {TEST_TO:%B %Y},
+months it had never seen.</p>
 <h3>How accurate it is</h3>
-<p>On the 2025 test months the forecast was off by {m(final, 'MAPE_%'):.1f}% on average
+<p>On the test months the forecast was off by {m(final, 'MAPE_%'):.1f}% on average
 (Rs {m(final, 'MAE_LKR'):.0f}). Simply repeating last month's price was off by {m('Naive (last month)', 'MAPE_%'):.1f}%,
 and a linear regression model by {m('Linear Regression', 'MAPE_%'):.1f}%. Typical error by item group:</p>
 <ul>{cat_rows}</ul>

@@ -1,208 +1,208 @@
 {
   "validation": {
     "Naive (last month's price)": {
-      "MAE_LKR": 60.21,
-      "RMSE_LKR": 102.6,
-      "MAPE_%": 11.74,
-      "R2": 0.9714,
-      "R2_log": 0.9653
+      "MAE_LKR": 68.54,
+      "RMSE_LKR": 117.69,
+      "MAPE_%": 11.77,
+      "R2": 0.9631,
+      "R2_log": 0.9587
     },
     "Linear Regression": {
-      "MAE_LKR": 72.75,
-      "RMSE_LKR": 113.32,
-      "MAPE_%": 13.51,
-      "R2": 0.9651,
-      "R2_log": 0.964
+      "MAE_LKR": 86.67,
+      "RMSE_LKR": 131.25,
+      "MAPE_%": 15.73,
+      "R2": 0.9541,
+      "R2_log": 0.945
     },
     "CatBoost default, target=log price": {
-      "MAE_LKR": 58.2,
-      "RMSE_LKR": 95.19,
-      "MAPE_%": 11.84,
-      "R2": 0.9754,
-      "R2_log": 0.9693
+      "MAE_LKR": 72.53,
+      "RMSE_LKR": 120.22,
+      "MAPE_%": 13.58,
+      "R2": 0.9615,
+      "R2_log": 0.9519
     },
     "CatBoost default, target=log change": {
-      "MAE_LKR": 56.97,
-      "RMSE_LKR": 98.36,
-      "MAPE_%": 10.84,
-      "R2": 0.9737,
-      "R2_log": 0.9723
+      "MAE_LKR": 68.89,
+      "RMSE_LKR": 117.62,
+      "MAPE_%": 11.95,
+      "R2": 0.9631,
+      "R2_log": 0.9585
     },
     "CatBoost tuned": {
-      "MAE_LKR": 56.01,
-      "RMSE_LKR": 95.33,
-      "MAPE_%": 10.61,
-      "R2": 0.9753,
-      "R2_log": 0.974
+      "MAE_LKR": 68.51,
+      "RMSE_LKR": 118.39,
+      "MAPE_%": 11.67,
+      "R2": 0.9626,
+      "R2_log": 0.9585
     },
     "LightGBM tuned": {
-      "MAE_LKR": 56.05,
-      "RMSE_LKR": 97.64,
-      "MAPE_%": 10.63,
-      "R2": 0.9741,
-      "R2_log": 0.9729
+      "MAE_LKR": 68.93,
+      "RMSE_LKR": 117.71,
+      "MAPE_%": 11.84,
+      "R2": 0.9631,
+      "R2_log": 0.9608
     },
     "Average of CatBoost + LightGBM": {
-      "MAE_LKR": 54.93,
-      "RMSE_LKR": 94.81,
-      "MAPE_%": 10.42,
-      "R2": 0.9756,
-      "R2_log": 0.9742
+      "MAE_LKR": 68.56,
+      "RMSE_LKR": 117.66,
+      "MAPE_%": 11.75,
+      "R2": 0.9631,
+      "R2_log": 0.9601
     },
     "CatBoost tuned + pre-2023 data (experiment)": {
-      "MAE_LKR": 57.15,
-      "RMSE_LKR": 97.55,
-      "MAPE_%": 10.91,
-      "R2": 0.9742,
-      "R2_log": 0.9719
+      "MAE_LKR": 68.62,
+      "RMSE_LKR": 118.22,
+      "MAPE_%": 11.76,
+      "R2": 0.9628,
+      "R2_log": 0.9579
     }
   },
   "test": {
     "Naive (last month)": {
-      "MAE_LKR": 65.46,
-      "RMSE_LKR": 112.07,
-      "MAPE_%": 12.09,
-      "R2": 0.9706,
-      "R2_log": 0.9649
+      "MAE_LKR": 66.6,
+      "RMSE_LKR": 113.97,
+      "MAPE_%": 12.96,
+      "R2": 0.9734,
+      "R2_log": 0.9672
     },
     "Linear Regression": {
-      "MAE_LKR": 80.57,
-      "RMSE_LKR": 122.17,
-      "MAPE_%": 15.2,
-      "R2": 0.965,
-      "R2_log": 0.9576
+      "MAE_LKR": 69.21,
+      "RMSE_LKR": 109.59,
+      "MAPE_%": 13.12,
+      "R2": 0.9754,
+      "R2_log": 0.9721
     },
     "LightGBM": {
-      "MAE_LKR": 64.83,
-      "RMSE_LKR": 108.15,
-      "MAPE_%": 11.72,
-      "R2": 0.9726,
-      "R2_log": 0.9686
+      "MAE_LKR": 61.43,
+      "RMSE_LKR": 102.78,
+      "MAPE_%": 11.59,
+      "R2": 0.9784,
+      "R2_log": 0.9746
     },
     "CatBoost": {
-      "MAE_LKR": 63.65,
-      "RMSE_LKR": 105.31,
-      "MAPE_%": 11.61,
-      "R2": 0.974,
-      "R2_log": 0.9694
+      "MAE_LKR": 65.34,
+      "RMSE_LKR": 111.95,
+      "MAPE_%": 12.65,
+      "R2": 0.9744,
+      "R2_log": 0.9686
     },
     "CatBoost + LightGBM average": {
-      "MAE_LKR": 63.17,
-      "RMSE_LKR": 105.17,
-      "MAPE_%": 11.48,
-      "R2": 0.9741,
-      "R2_log": 0.9699
+      "MAE_LKR": 62.85,
+      "RMSE_LKR": 106.33,
+      "MAPE_%": 12.01,
+      "R2": 0.9769,
+      "R2_log": 0.972
     }
   },
   "test_practical": {
     "Naive (last month)": {
-      "within_10_%": 62.9,
-      "within_20_%": 82.2,
+      "within_10_%": 62.6,
+      "within_20_%": 81.4,
       "direction_right_%": null
     },
     "Linear Regression": {
-      "within_10_%": 47.9,
-      "within_20_%": 72.6,
-      "direction_right_%": 55.1
+      "within_10_%": 55.9,
+      "within_20_%": 80.4,
+      "direction_right_%": 62.6
     },
     "LightGBM": {
-      "within_10_%": 61.0,
-      "within_20_%": 81.8,
-      "direction_right_%": 57.7
+      "within_10_%": 63.7,
+      "within_20_%": 82.9,
+      "direction_right_%": 60.5
     },
     "CatBoost": {
-      "within_10_%": 60.7,
-      "within_20_%": 82.2,
-      "direction_right_%": 59.9
+      "within_10_%": 63.1,
+      "within_20_%": 81.5,
+      "direction_right_%": 59.3
     },
     "CatBoost + LightGBM average": {
-      "within_10_%": 61.7,
-      "within_20_%": 82.4,
-      "direction_right_%": 59.2
+      "within_10_%": 63.8,
+      "within_20_%": 82.2,
+      "direction_right_%": 60.8
     }
   },
   "test_rows_with_last_month_price": {
     "Naive (last month)": {
-      "MAE_LKR": 62.94,
-      "RMSE_LKR": 107.91,
-      "MAPE_%": 11.73,
-      "R2": 0.9729,
-      "R2_log": 0.9663
+      "MAE_LKR": 62.63,
+      "RMSE_LKR": 106.9,
+      "MAPE_%": 12.46,
+      "R2": 0.9771,
+      "R2_log": 0.9692
     },
     "Linear Regression": {
-      "MAE_LKR": 78.59,
-      "RMSE_LKR": 119.13,
-      "MAPE_%": 14.84,
-      "R2": 0.967,
-      "R2_log": 0.959
+      "MAE_LKR": 65.43,
+      "RMSE_LKR": 103.06,
+      "MAPE_%": 12.43,
+      "R2": 0.9787,
+      "R2_log": 0.9747
     },
     "LightGBM": {
-      "MAE_LKR": 62.04,
-      "RMSE_LKR": 103.03,
-      "MAPE_%": 11.31,
-      "R2": 0.9753,
-      "R2_log": 0.9701
+      "MAE_LKR": 57.31,
+      "RMSE_LKR": 94.52,
+      "MAPE_%": 10.92,
+      "R2": 0.9821,
+      "R2_log": 0.9772
     },
     "CatBoost": {
-      "MAE_LKR": 61.84,
-      "RMSE_LKR": 102.18,
-      "MAPE_%": 11.36,
-      "R2": 0.9757,
-      "R2_log": 0.9701
+      "MAE_LKR": 61.14,
+      "RMSE_LKR": 104.22,
+      "MAPE_%": 12.06,
+      "R2": 0.9782,
+      "R2_log": 0.971
     },
     "CatBoost + LightGBM average": {
-      "MAE_LKR": 60.95,
-      "RMSE_LKR": 101.25,
-      "MAPE_%": 11.15,
-      "R2": 0.9762,
-      "R2_log": 0.9709
+      "MAE_LKR": 58.79,
+      "RMSE_LKR": 98.5,
+      "MAPE_%": 11.39,
+      "R2": 0.9805,
+      "R2_log": 0.9745
     }
   },
   "test_mape_by_category": {
     "Naive (last month)": {
-      "cereals and tubers": 4.04,
-      "miscellaneous food": 4.25,
-      "pulses and nuts": 7.48,
-      "meat, fish and eggs": 7.52,
-      "vegetables and fruits": 19.56
+      "cereals and tubers": 3.62,
+      "miscellaneous food": 4.27,
+      "meat, fish and eggs": 8.05,
+      "pulses and nuts": 8.92,
+      "vegetables and fruits": 20.84
     },
     "Linear Regression": {
-      "cereals and tubers": 5.26,
-      "miscellaneous food": 19.59,
-      "pulses and nuts": 12.49,
-      "meat, fish and eggs": 11.15,
-      "vegetables and fruits": 21.23
+      "cereals and tubers": 5.16,
+      "miscellaneous food": 11.14,
+      "meat, fish and eggs": 9.34,
+      "pulses and nuts": 9.55,
+      "vegetables and fruits": 19.15
     },
-    "CatBoost + LightGBM average": {
-      "cereals and tubers": 4.19,
-      "miscellaneous food": 4.66,
-      "pulses and nuts": 8.86,
-      "meat, fish and eggs": 7.47,
-      "vegetables and fruits": 17.64
+    "CatBoost": {
+      "cereals and tubers": 3.6,
+      "miscellaneous food": 4.44,
+      "meat, fish and eggs": 7.92,
+      "pulses and nuts": 9.07,
+      "vegetables and fruits": 20.14
     }
   },
   "catboost_feature_importance": {
-    "national_momentum": 29.43,
-    "log_national_median_prev_month": 21.7,
-    "month_num": 11.63,
-    "commodity": 7.89,
-    "prev_month_missing": 6.41,
-    "category": 6.04,
-    "log_ref_price": 5.65,
-    "market_momentum": 3.47,
-    "market_premium": 2.68,
-    "rain_prev_anomaly": 1.18,
-    "rain_anomaly": 0.9,
-    "unit": 0.79,
-    "temp_anomaly": 0.6,
-    "rain_3m_anomaly": 0.57,
-    "latitude": 0.33,
-    "longitude": 0.31,
-    "market": 0.27,
-    "district": 0.08,
-    "province": 0.08
+    "national_momentum": 22.48,
+    "prev_month_missing": 15.64,
+    "month_num": 12.83,
+    "market_momentum": 10.7,
+    "log_national_median_prev_month": 9.44,
+    "category": 9.09,
+    "market_premium": 6.76,
+    "log_ref_price": 6.13,
+    "rain_prev_anomaly": 2.44,
+    "rain_anomaly": 2.2,
+    "rain_3m_anomaly": 1.58,
+    "unit": 0.57,
+    "temp_anomaly": 0.16,
+    "market": 0.0,
+    "longitude": 0.0,
+    "latitude": 0.0,
+    "province": 0.0,
+    "district": 0.0,
+    "commodity": 0.0
   },
-  "final_model": "Average of CatBoost + LightGBM",
+  "final_model": "CatBoost tuned",
   "target": "change",
   "pre_2023_data_used": false
 }

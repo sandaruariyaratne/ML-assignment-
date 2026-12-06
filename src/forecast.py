@@ -27,6 +27,14 @@ REASONS = {
     "item": ["commodity", "category", "unit", "market", "district", "province", "latitude", "longitude"],
 }
 
+# The final model is chosen in the notebook on validation results (model_meta.json "final_model").
+# For each possible choice: which saved models it uses, and its key in model_results.json "test".
+FINAL_MODELS = {
+    "CatBoost tuned": (("cb",), "CatBoost"),
+    "LightGBM tuned": (("lgb",), "LightGBM"),
+    "Average of CatBoost + LightGBM": (("cb", "lgb"), "CatBoost + LightGBM average"),
+}
+
 
 class Forecaster:
     def __init__(self) -> None:
@@ -35,34 +43,44 @@ class Forecaster:
         self.cb.load_model(str(MODELS / "catboost_model.cbm"))
         self.lgb = lgb.Booster(model_file=str(MODELS / "lightgbm_model.txt"))
         self.results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+        self.final_name = self.meta["final_model"]
+        self.uses, self.final_key = FINAL_MODELS[self.final_name]
 
-    # ------------------------------------------------------------ prediction
-    def predict(self, rows: pd.DataFrame) -> np.ndarray:
-        """Average of CatBoost and LightGBM, both predicting the log change from the reference price."""
-        X = F.add_features(rows, self.meta["item_medians"])
-        cb = self.cb.predict(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES))
+    def _lgb_frame(self, X: pd.DataFrame) -> pd.DataFrame:
         Xl = X[F.FEATURES].copy()
         for c in F.CAT_FEATURES:
             Xl[c] = pd.Categorical(Xl[c], categories=self.meta["lgb_categories"][c])
-        lg = self.lgb.predict(Xl)
+        return Xl
+
+    # ------------------------------------------------------------ prediction
+    def predict(self, rows: pd.DataFrame) -> np.ndarray:
+        """Forecast price from the final model(s), which predict the log change from the reference price.
+        When the final model is the average of both, their price forecasts are averaged."""
+        X = F.add_features(rows, self.meta["item_medians"])
+        logs = []
+        if "cb" in self.uses:
+            logs.append(self.cb.predict(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES)))
+        if "lgb" in self.uses:
+            logs.append(self.lgb.predict(self._lgb_frame(X)))
         ref = X["ref_price"].to_numpy()
-        return (ref * np.exp(cb) + ref * np.exp(lg)) / 2
+        return np.mean([ref * np.exp(lc) for lc in logs], axis=0)
 
     def explain(self, rows: pd.DataFrame) -> pd.DataFrame:
         """How much each group of inputs moved each forecast, in log-change units.
 
         Uses SHAP values, which both libraries compute exactly for tree models: for every row,
-        the contributions plus a base value add up to the model's predicted log change. The two
-        models' values are averaged, like their forecasts. Columns: one per REASONS group, plus
-        "base" (the average change the model starts from) and "total".
+        the contributions plus a base value add up to the model's predicted log change. When the
+        final model averages both models, their values are averaged too. Columns: one per REASONS
+        group, plus "base" (the average change the model starts from) and "total".
         """
         X = F.add_features(rows, self.meta["item_medians"])
-        cb = self.cb.get_feature_importance(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES), type="ShapValues")
-        Xl = X[F.FEATURES].copy()
-        for c in F.CAT_FEATURES:
-            Xl[c] = pd.Categorical(Xl[c], categories=self.meta["lgb_categories"][c])
-        lg = self.lgb.predict(Xl, pred_contrib=True)
-        shap = pd.DataFrame((cb + lg) / 2, columns=F.FEATURES + ["base"], index=rows.index)
+        parts = []
+        if "cb" in self.uses:
+            parts.append(self.cb.get_feature_importance(Pool(X[F.FEATURES], cat_features=F.CAT_FEATURES),
+                                                        type="ShapValues"))
+        if "lgb" in self.uses:
+            parts.append(self.lgb.predict(self._lgb_frame(X), pred_contrib=True))
+        shap = pd.DataFrame(np.mean(parts, axis=0), columns=F.FEATURES + ["base"], index=rows.index)
         out = pd.DataFrame({group: shap[cols].sum(axis=1) for group, cols in REASONS.items()})
         out["base"] = shap["base"]
         out["total"] = shap.sum(axis=1)
@@ -134,13 +152,11 @@ class Forecaster:
 
     # ------------------------------------------------------------ track record
     def test_predictions(self, df: pd.DataFrame) -> pd.DataFrame:
-        """The model's forecasts for the 2025 test months, to show its track record."""
+        """The model's forecasts for the test months, to show its track record."""
         test = df[df["date"] >= F.TEST_START].copy()
         test["forecast_lkr"] = self.predict(test)
         return test[["date", "market", "commodity", "price_lkr", "forecast_lkr"]]
 
     def category_error(self) -> dict:
-        """Typical percentage error per item category on the 2025 test set."""
-        by_cat = self.results.get("test_mape_by_category", {})
-        final = [k for k in by_cat if k not in ("Naive (last month)", "Linear Regression")]
-        return by_cat.get(final[0], {}) if final else {}
+        """Typical percentage error per item category on the test set, for the final model."""
+        return self.results.get("test_mape_by_category", {}).get(self.final_key, {})

@@ -38,7 +38,7 @@ src/            used by the app
   forecast.py        loads the models and builds next month's forecasts
 app/
   streamlit_app.py   the Pola web app
-models/         trained CatBoost and LightGBM models and model_meta.json
+models/         trained CatBoost and LightGBM models; model_meta.json names the final one
 reports/        cleaning summary, figures (reports/figures/), model_results.md, tuning tables
 ```
 
@@ -74,13 +74,15 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/food_price_pipelin
 
 Raw data is downloaded only if `data/raw/` is empty (the weather download takes 10–20 minutes). Tuning takes a few minutes. If you change a feature in the notebook, make the same change in `src/features.py`, which the app uses.
 
-The data is split by date: train Jun 2023 – Jun 2024, validation Jul – Dec 2024 (tuning and model choice) and test Jan – Sep 2025 (scored once). The final model is the average of a tuned **CatBoost** and a tuned **LightGBM** model, which predict the log change from last month's price. Weather enters as the difference from each market's normal for the month; the exchange rate was tested and left out (see the results write-up).
+The data is split by date, about 70 / 15 / 15 (72% / 14% / 14% of rows, the closest whole months): train Jun 2023 – Jan 2025, validation Feb – May 2025 (tuning and model choice) and test Jun – Sep 2025 (scored once). The final model is a tuned **CatBoost** model, which predicts the log change from last month's price. It had the lowest validation error, ahead of a tuned LightGBM and the average of the two. Weather enters as the difference from each market's normal for the month; the exchange rate was tested and left out (see the results write-up).
 
-| Model (2025 test set) | MAE (LKR) | MAPE | R² |
+| Model (test set, Jun – Sep 2025) | MAE (LKR) | MAPE | R² |
 |---|---|---|---|
-| Naive: same as last month | 65.46 | 12.09% | 0.971 |
-| Linear Regression (baseline) | 80.57 | 15.20% | 0.965 |
-| **CatBoost + LightGBM average** | **63.17** | **11.48%** | **0.974** |
+| Naive: same as last month | 66.60 | 12.96% | 0.973 |
+| Linear Regression (baseline) | 69.21 | 13.12% | 0.975 |
+| **CatBoost (final model)** | **65.34** | **12.65%** | **0.974** |
+
+On the test months LightGBM alone (11.59%) and the average of the two (12.01%) did better than CatBoost. The final model was chosen on validation before the test set was used, and is not changed after seeing the test results.
 
 Full results, tuning details and limitations: [reports/model_results.md](reports/model_results.md).
 
@@ -89,8 +91,8 @@ Full results, tuning details and limitations: [reports/model_results.md](reports
 **Pola** (Sinhala for "market"), live at <https://food-prices-predictor.streamlit.app>, forecasts next month's retail price of a food item in any of 36 markets.
 
 - Pick a food item and a market, and optionally enter the month's expected rainfall and temperature (pre-filled with that market's usual weather). A price tag swings in with the forecast in LKR, next to last month's price, the national median, the expected change and a likely range based on the model's typical error.
-- **Why this forecast?** splits each forecast into plain-language reasons (nationwide trend, this market's recent prices, time of year, rainfall and temperature), using SHAP values from both models.
-- **Price history** shows the market's prices since June 2023, the national median, and the model's 2025 forecasts against what actually happened.
+- **Why this forecast?** splits each forecast into plain-language reasons (nationwide trend, this market's recent prices, time of year, rainfall and temperature), using SHAP values from the model.
+- **Price history** shows the market's prices since June 2023, the national median, and the model's forecasts for the test months (Jun – Sep 2025) against what actually happened.
 - **Compare markets** ranks every market's forecast for the item and shows them on a map.
 - **About the model** explains in plain language how the forecast works and how accurate it is.
 
