@@ -73,6 +73,16 @@ When refitting on train + validation, the number of trees was increased by 15% t
 
 The final model cuts the average percentage error from 12.09% to 10.96%, about 9% less error than the naive forecast, and has the lowest MAE and RMSE. CatBoost alone scored very slightly better on test MAPE (10.89%), but the final model was fixed before looking at test results, so it is reported as chosen.
 
+### Accuracy in plain terms (test set)
+
+| Model | Within ±10% | Within ±20% | Direction of change right |
+|---|---|---|---|
+| Naive: same as last month | 62.9% | 82.2% | — |
+| Linear Regression | 47.1% | 72.6% | 54.5% |
+| **CatBoost + LightGBM average (final)** | **63.3%** | **83.3%** | **60.1%** |
+
+Direction is scored only on rows where the market's own last-month price is known and the price actually changed; the naive forecast always predicts no change, so it has no direction score. The final model is only slightly more often within ±10% or ±20% than naive, so its lower average error comes mainly from fewer large misses, mostly on vegetables.
+
 ### Test MAPE by item category
 
 | Category | Naive | Linear Regression | Final model |

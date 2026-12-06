@@ -56,6 +56,27 @@ def metrics(y_true, y_pred) -> dict:
     }
 
 
+def practical_metrics(test: pd.DataFrame, preds: dict) -> dict:
+    """Plain-language accuracy: share of forecasts within 10% / 20% of the real price, and how
+    often the model gets the direction of the price move right. Direction is scored only on rows
+    that have the market's own last-month price and where the price actually changed; the naive
+    forecast predicts no change, so it has no direction score."""
+    actual = test["price_lkr"].to_numpy()
+    ref = test["ref_price"].to_numpy()
+    moved = (test["prev_month_missing"] == 0).to_numpy() & (actual != ref)
+    out = {}
+    for name, p in preds.items():
+        err = np.abs(p - actual) / actual
+        res = {"within_10_%": round(float(np.mean(err <= 0.10) * 100), 1),
+               "within_20_%": round(float(np.mean(err <= 0.20) * 100), 1),
+               "direction_right_%": None}
+        if not name.startswith("Naive"):
+            res["direction_right_%"] = round(float(np.mean(
+                np.sign(p[moved] - ref[moved]) == np.sign(actual[moved] - ref[moved])) * 100), 1)
+        out[name] = res
+    return out
+
+
 def log(msg: str, lines: list[str]) -> None:
     print(msg, flush=True)
     lines.append(msg)
@@ -308,6 +329,9 @@ def main() -> None:
     test_res = {k: metrics(test["price_lkr"], v) for k, v in preds.items()}
     test_df = pd.DataFrame(test_res).T
     log(test_df.to_string(), lines)
+    practical = practical_metrics(test, preds)
+    log("\nShare of test forecasts within 10% / 20% of the real price, and direction of the move:", lines)
+    log(pd.DataFrame(practical).T.to_string(), lines)
 
     has_lag = test["prev_month_missing"] == 0
     lag_res = {k: metrics(test.loc[has_lag, "price_lkr"], v[has_lag.to_numpy()]) for k, v in preds.items()}
@@ -336,7 +360,8 @@ def main() -> None:
     cb_table.to_csv(REPORTS / "tuning_catboost.csv", index=False)
     lgb_table.to_csv(REPORTS / "tuning_lightgbm.csv", index=False)
     (REPORTS / "model_results.json").write_text(json.dumps(
-        {"validation": val, "test": test_res, "test_rows_with_last_month_price": lag_res,
+        {"validation": val, "test": test_res, "test_practical": practical,
+         "test_rows_with_last_month_price": lag_res,
          "test_mape_by_category": by_cat.to_dict(), "catboost_feature_importance": importance.to_dict(),
          "final_model": final_name, "target": target, "pre_2023_data_used": bool(use_older)}, indent=2))
     (REPORTS / "training_log.txt").write_text("\n".join(lines) + "\n")

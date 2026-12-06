@@ -94,6 +94,33 @@
       "R2_log": 0.969
     }
   },
+  "test_practical": {
+    "Naive (last month)": {
+      "within_10_%": 62.9,
+      "within_20_%": 82.2,
+      "direction_right_%": null
+    },
+    "Linear Regression": {
+      "within_10_%": 47.1,
+      "within_20_%": 72.6,
+      "direction_right_%": 54.5
+    },
+    "LightGBM": {
+      "within_10_%": 61.7,
+      "within_20_%": 82.3,
+      "direction_right_%": 58.7
+    },
+    "CatBoost": {
+      "within_10_%": 64.1,
+      "within_20_%": 83.5,
+      "direction_right_%": 60.3
+    },
+    "CatBoost + LightGBM average": {
+      "within_10_%": 63.3,
+      "within_20_%": 83.3,
+      "direction_right_%": 60.1
+    }
+  },
   "test_rows_with_last_month_price": {
     "Naive (last month)": {
       "MAE_LKR": 62.94,
